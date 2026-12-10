@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { AboutAccordion } from "./components/AboutAccordion.tsx"
 import { AboutPage } from "./components/AboutPage.tsx"
-import { CartDrawer } from "./components/SiteDialogs.tsx"
+import { AdminPage } from "./components/admin/AdminPage.tsx"
+import { CartPage } from "./components/CartPage.tsx"
 import { CheckoutPage } from "./components/CheckoutPage.tsx"
 import { ContactSection } from "./components/ContactSection.tsx"
 import { FarmLifePage } from "./components/FarmLifePage.tsx"
@@ -13,17 +14,33 @@ import { ServicesOccasionsGrid } from "./components/ServicesOccasionsGrid.tsx"
 import { ShopSection } from "./components/ShopSection.tsx"
 import { SiteFooter } from "./components/SiteFooter.tsx"
 import { StoryPage } from "./components/StoryPage.tsx"
-import { useScrollLock } from "./hooks.ts"
 import {
   goToContactSection,
   goToView,
   migrateLegacyHashRoute,
+  adminSectionFromPath,
   shopCategoryFromPath,
   viewFromPath,
   type AppView,
   type ShopCategoryParam,
 } from "./navigation.ts"
 import type { CatalogItem, OrderLine } from "./types.ts"
+
+const CART_STORAGE_KEY = "strong-livestock-cart-v1"
+
+function readStoredCart(): OrderLine[] {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as OrderLine[]
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (line) => line && typeof line.id === "string" && typeof line.name === "string" && typeof line.qty === "number",
+    )
+  } catch {
+    return []
+  }
+}
 
 function syncRoute(
   setView: (view: AppView) => void,
@@ -33,7 +50,7 @@ function syncRoute(
   const path = window.location.pathname.replace(/\/+$/, "") || "/"
   if (path === "/contact") {
     window.history.replaceState(null, "", "/#contact")
-    setView("home")
+    setView(viewFromPath())
     setShopCategory(shopCategoryFromPath())
     window.setTimeout(() => {
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -42,9 +59,16 @@ function syncRoute(
   }
   setView(viewFromPath())
   setShopCategory(shopCategoryFromPath())
-  if (viewFromPath() === "home" && window.location.hash === "#contact") {
+  const hash = window.location.hash
+  if (hash === "#contact") {
     window.setTimeout(() => {
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 50)
+    return
+  }
+  if (viewFromPath() === "home" && hash === "#consultation") {
+    window.setTimeout(() => {
+      document.getElementById("consultation")?.scrollIntoView({ behavior: "smooth", block: "start" })
     }, 50)
     return
   }
@@ -57,10 +81,12 @@ export default function App() {
     return viewFromPath()
   })
   const [shopCategory, setShopCategory] = useState<ShopCategoryParam>(() => shopCategoryFromPath())
-  const [cartOpen, setCartOpen] = useState(false)
-  const [lines, setLines] = useState<OrderLine[]>([])
+  const isAdminView = view === "admin"
+  const [lines, setLines] = useState<OrderLine[]>(() => readStoredCart())
 
-  useScrollLock(cartOpen)
+  useEffect(() => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(lines))
+  }, [lines])
 
   useEffect(() => {
     function onNavigate() {
@@ -74,29 +100,23 @@ export default function App() {
     }
   }, [])
 
-  const closeCart = useCallback(() => setCartOpen(false), [])
-
   const openCart = useCallback(() => {
-    setCartOpen(true)
+    goToView("cart")
   }, [])
 
   const openCheckout = useCallback(() => {
-    setCartOpen(false)
     goToView("checkout")
   }, [])
 
   const openFullShop = useCallback(() => {
-    setCartOpen(false)
     goToView("shop")
   }, [])
 
   const openContactSection = useCallback(() => {
-    setCartOpen(false)
     goToContactSection()
   }, [])
 
   const openAboutPage = useCallback(() => {
-    setCartOpen(false)
     goToView("about")
   }, [])
 
@@ -109,7 +129,7 @@ export default function App() {
         line.id === item.id ? { ...line, qty: Math.min(line.qty + amount, 5000) } : line,
       )
     })
-    setCartOpen(true)
+    goToView("cart")
   }, [])
 
   const changeQty = useCallback((id: string, nextQty: number) => {
@@ -128,15 +148,22 @@ export default function App() {
         Skip to content
       </a>
       <div className="min-h-screen bg-canvas text-ink">
-        <Header onGetInTouch={openContactSection} onGoHome={() => goToView("home")} />
+        {isAdminView ? null : (
+          <Header
+            onGetInTouch={openContactSection}
+            onOpenCart={openCart}
+            cartCount={lines.reduce((sum, line) => sum + line.qty, 0)}
+            onGoHome={() => goToView("home")}
+          />
+        )}
         <main>
           {view === "home" ? (
             <>
               <HeroWithBookingBar />
               <ImpactStrip />
-              <AboutAccordion />
               <ServicesOccasionsGrid onBrowseAll={openFullShop} />
-              <ProductsBlogContact onAdd={addItem} onOpenFullShop={openFullShop} onOpenCheckout={openCheckout} />
+              <AboutAccordion />
+              <ProductsBlogContact onAdd={addItem} onOpenFullShop={openFullShop} onOpenCheckout={openCart} />
             </>
           ) : null}
 
@@ -149,27 +176,27 @@ export default function App() {
           {view === "shop" ? (
             <>
               <ShopSection onAdd={addItem} variant="full" category={shopCategory} />
-              <ContactSection variant="section" onOpenCheckout={openCheckout} />
+              <ContactSection variant="section" onOpenCheckout={openCart} />
             </>
+          ) : null}
+
+          {view === "cart" ? (
+            <CartPage lines={lines} onChangeQty={changeQty} onCheckout={openCheckout} />
           ) : null}
 
           {view === "checkout" ? <CheckoutPage lines={lines} onEditCart={openCart} /> : null}
 
+          {view === "admin" ? <AdminPage key={adminSectionFromPath()} /> : null}
         </main>
-        <SiteFooter
-          onOpenShop={openFullShop}
-          onOpenAbout={openAboutPage}
-          onOpenStory={() => goToView("story")}
-          onOpenFarmLife={() => goToView("farm-life")}
-        />
+        {isAdminView ? null : (
+          <SiteFooter
+            onOpenShop={openFullShop}
+            onOpenAbout={openAboutPage}
+            onOpenStory={() => goToView("story")}
+            onOpenFarmLife={() => goToView("farm-life")}
+          />
+        )}
       </div>
-      <CartDrawer
-        open={cartOpen}
-        onClose={closeCart}
-        lines={lines}
-        onChangeQty={changeQty}
-        onRequest={openCheckout}
-      />
     </>
   )
 }

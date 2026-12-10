@@ -1,17 +1,22 @@
 import { useState, type FormEvent } from "react"
 import MessageCircle from "lucide-react/icons/message-circle"
 import Phone from "lucide-react/icons/phone"
-import { FARM_PHONE, FARM_PHONE_DISPLAY, FARM_WHATSAPP, interests } from "../data.ts"
+import { isSupabaseConfigured } from "../lib/supabase.ts"
+import { placeOrder } from "../lib/shopApi.ts"
+import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import { interests } from "../data.ts"
+import { whatsappUrl } from "../lib/shopSettings.ts"
 import type { OrderLine, RequestDraft } from "../types.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
 type FieldErrors = Partial<Record<keyof RequestDraft, string>>
 
-function whatsAppLink(draft: RequestDraft, lines: readonly OrderLine[]) {
+function buildCheckoutWhatsAppMessage(draft: RequestDraft, lines: readonly OrderLine[], orderId: string | null) {
   const itemText =
     lines.length > 0 ? lines.map((line) => `- ${line.qty} × ${line.name}`).join("\n") : "- General inquiry"
-  const message = [
+  return [
     "Hello Strong Livestock, I would like to place a request.",
+    orderId ? `Order ref: ${orderId}` : "",
     `Name: ${draft.name}`,
     `Phone: ${draft.phone}`,
     `Interest: ${draft.interest}`,
@@ -20,7 +25,6 @@ function whatsAppLink(draft: RequestDraft, lines: readonly OrderLine[]) {
   ]
     .filter((line) => line.length > 0)
     .join("\n")
-  return `https://wa.me/${FARM_WHATSAPP}?text=${encodeURIComponent(message)}`
 }
 
 type CheckoutPageProps = {
@@ -29,6 +33,7 @@ type CheckoutPageProps = {
 }
 
 export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
+  const { settings } = useShopSettings()
   const [draft, setDraft] = useState<RequestDraft>({
     name: "",
     phone: "",
@@ -37,12 +42,15 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
   })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [ready, setReady] = useState<RequestDraft | null>(null)
+  const [orderId, setOrderId] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   function update<K extends keyof RequestDraft>(key: K, value: RequestDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }))
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const next: FieldErrors = {}
     const digitCount = draft.phone.replace(/\D/g, "").length
@@ -57,12 +65,34 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
       document.getElementById(firstInvalid)?.focus()
       return
     }
-    setReady({
+
+    const normalized: RequestDraft = {
       name: draft.name.trim(),
       phone: draft.phone.trim(),
       interest: draft.interest,
       notes: draft.notes.trim(),
-    })
+    }
+
+    setSubmitError(null)
+    setOrderId(null)
+    setSubmitting(true)
+    try {
+      if (isSupabaseConfigured() && lines.length > 0) {
+        const id = await placeOrder({
+          customerName: normalized.name,
+          customerPhone: normalized.phone,
+          interest: normalized.interest,
+          notes: normalized.notes,
+          items: lines.map((line) => ({ product_id: line.id, qty: line.qty })),
+        })
+        setOrderId(id)
+      }
+      setReady(normalized)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Could not save your order. Try again or use WhatsApp.")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -107,7 +137,9 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
             <div>
               <h2 className="font-display text-lg font-bold tracking-wide text-ink uppercase">Ready to send</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Your request is prepared in this browser. Open WhatsApp to send it to the farm desk.
+                {orderId
+                  ? `Order ${orderId.slice(0, 8)}… is saved with the farm. Open WhatsApp to confirm details and delivery.`
+                  : "Your request is prepared in this browser. Open WhatsApp to send it to the farm desk."}
               </p>
               <div className="mt-5 rounded-2xl bg-cream p-4 text-sm leading-relaxed text-ink">
                 <p className="font-bold">{ready.name}</p>
@@ -127,23 +159,31 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
                 {ready.notes ? <p className="mt-2">{ready.notes}</p> : null}
               </div>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                {settings.whatsappCheckoutEnabled ? (
+                  <a
+                    href={whatsappUrl(settings, buildCheckoutWhatsAppMessage(ready, lines, orderId))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${primaryButtonClass} flex-1 gap-2`}
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    Checkout on WhatsApp
+                  </a>
+                ) : null}
                 <a
-                  href={whatsAppLink(ready, lines)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${primaryButtonClass} flex-1 gap-2`}
+                  href={`tel:${settings.phoneE164}`}
+                  className={`${settings.whatsappCheckoutEnabled ? secondaryButtonClass : primaryButtonClass} flex-1 gap-2`}
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Checkout on WhatsApp
-                </a>
-                <a href={`tel:${FARM_PHONE}`} className={`${secondaryButtonClass} flex-1 gap-2`}>
                   <Phone className="h-4 w-4" aria-hidden="true" />
-                  Call {FARM_PHONE_DISPLAY}
+                  Call {settings.phoneDisplay}
                 </a>
               </div>
               <button
                 type="button"
-                onClick={() => setReady(null)}
+                onClick={() => {
+                  setReady(null)
+                  setOrderId(null)
+                }}
                 className="mt-4 text-sm font-semibold text-brand transition hover:text-brand-deep"
               >
                 Edit request
@@ -220,8 +260,9 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
                   className={fieldClass}
                 />
               </div>
-              <button type="submit" className={`${primaryButtonClass} w-full`}>
-                Continue to WhatsApp checkout
+              {submitError ? <p className="text-sm text-red-700">{submitError}</p> : null}
+              <button type="submit" disabled={submitting} className={`${primaryButtonClass} w-full disabled:opacity-60`}>
+                {submitting ? "Saving order…" : "Continue to WhatsApp checkout"}
               </button>
             </form>
           )}

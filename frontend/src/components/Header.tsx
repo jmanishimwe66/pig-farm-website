@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import Menu from "lucide-react/icons/menu"
+import ShoppingCart from "lucide-react/icons/shopping-cart"
 import X from "lucide-react/icons/x"
 import { navItems } from "../data.ts"
 import { useActiveSection } from "../hooks.ts"
@@ -8,6 +9,8 @@ import { LogoMark } from "./Icons.tsx"
 
 type HeaderProps = {
   onGetInTouch: () => void
+  onOpenCart?: () => void
+  cartCount?: number
   onGoHome?: () => void
 }
 
@@ -85,13 +88,13 @@ function useActiveNavId(sectionId: string) {
 
   if (pageView === "about" || pageView === "story") return "about"
   if (pageView === "farm-life") return "farm-life"
-  if (pageView === "shop" || pageView === "checkout") return "shop"
+  if (pageView === "shop" || pageView === "cart" || pageView === "checkout") return "shop"
   if (sectionId === "farm-life") return "farm-life"
   if (sectionId === "shop") return "shop"
   return "home"
 }
 
-export function Header({ onGetInTouch, onGoHome }: HeaderProps) {
+export function Header({ onGetInTouch, onOpenCart, cartCount = 0, onGoHome }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const sectionId = useActiveSection()
   const active = useActiveNavId(sectionId)
@@ -151,10 +154,20 @@ export function Header({ onGetInTouch, onGoHome }: HeaderProps) {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <IconButton
+            label={cartCount > 0 ? `Open cart, ${cartCount} items` : "Open cart"}
+            onClick={() => {
+              closeMenu()
+              onOpenCart?.()
+            }}
+            badge={cartCount}
+          >
+            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+          </IconButton>
           <button
             type="button"
             onClick={onGetInTouch}
-            className="rounded-full bg-brand px-4 py-2.5 font-display text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition duration-300 hover:bg-brand-deep sm:px-5"
+            className="hidden rounded-full bg-brand px-4 py-2.5 font-display text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition duration-300 hover:bg-brand-deep sm:px-5 md:inline-flex"
           >
             Get in touch
           </button>
@@ -185,6 +198,16 @@ export function Header({ onGetInTouch, onGoHome }: HeaderProps) {
                 {item.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu()
+                onGetInTouch()
+              }}
+              className="mt-2 rounded-full bg-brand px-4 py-3 font-display text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition duration-300 hover:bg-brand-deep"
+            >
+              Get in touch
+            </button>
           </nav>
         </div>
       ) : null}

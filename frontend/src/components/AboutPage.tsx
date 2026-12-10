@@ -1,6 +1,6 @@
 import ArrowRight from "lucide-react/icons/arrow-right"
 import { aboutPage, shopCategories } from "../data.ts"
-import { goToContactSection, goToView, navigateHref } from "../navigation.ts"
+import { goToConsultationSection, goToView, navigateHref } from "../navigation.ts"
 import { primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
 export function AboutPage() {
@@ -67,7 +67,7 @@ export function AboutPage() {
             </ul>
             <button
               type="button"
-              onClick={() => goToContactSection()}
+              onClick={() => goToConsultationSection()}
               className={`${primaryButtonClass} mt-8 gap-2`}
             >
               Visit the farm

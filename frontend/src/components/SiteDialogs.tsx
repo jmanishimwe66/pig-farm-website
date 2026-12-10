@@ -6,7 +6,9 @@ import Phone from "lucide-react/icons/phone"
 import Plus from "lucide-react/icons/plus"
 import Search from "lucide-react/icons/search"
 import X from "lucide-react/icons/x"
-import { catalog, FARM_PHONE, FARM_PHONE_DISPLAY, FARM_WHATSAPP, interests, searchEntries } from "../data.ts"
+import { catalog, interests, searchEntries } from "../data.ts"
+import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import { whatsappUrl } from "../lib/shopSettings.ts"
 import { navigateHref } from "../navigation.ts"
 import type { FarmBlogPost, OrderLine, RequestDraft } from "../types.ts"
 import { fieldClass, primaryButtonClass } from "../ui.ts"
@@ -315,10 +317,10 @@ function Field({
   )
 }
 
-function whatsAppLink(draft: RequestDraft, lines: readonly OrderLine[]) {
+function orderWhatsAppMessage(draft: RequestDraft, lines: readonly OrderLine[]) {
   const itemText =
     lines.length > 0 ? lines.map((line) => `- ${line.qty} × ${line.name}`).join("\n") : "- General inquiry"
-  const message = [
+  return [
     "Hello Strong Livestock, I would like to place a request.",
     `Name: ${draft.name}`,
     `Phone: ${draft.phone}`,
@@ -328,7 +330,6 @@ function whatsAppLink(draft: RequestDraft, lines: readonly OrderLine[]) {
   ]
     .filter((line) => line.length > 0)
     .join("\n")
-  return `https://wa.me/${FARM_WHATSAPP}?text=${encodeURIComponent(message)}`
 }
 
 export function OrderDialog({
@@ -344,6 +345,7 @@ export function OrderDialog({
   onEditList: () => void
   initialDraft?: Partial<RequestDraft>
 }) {
+  const { settings } = useShopSettings()
   const [draft, setDraft] = useState<RequestDraft>(() => ({
     name: initialDraft?.name ?? "",
     phone: initialDraft?.phone ?? "",
@@ -406,21 +408,23 @@ export function OrderDialog({
               {ready.notes ? <p className="mt-2">{ready.notes}</p> : null}
             </div>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              {settings.whatsappCheckoutEnabled ? (
+                <a
+                  href={whatsappUrl(settings, orderWhatsAppMessage(ready, lines))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${primaryButtonClass} flex-1 gap-2`}
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Checkout on WhatsApp
+                </a>
+              ) : null}
               <a
-                href={whatsAppLink(ready, lines)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${primaryButtonClass} flex-1 gap-2`}
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Checkout on WhatsApp
-              </a>
-              <a
-                href={`tel:${FARM_PHONE}`}
+                href={`tel:${settings.phoneE164}`}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-brand bg-transparent px-6 py-3 font-display text-[12px] font-semibold tracking-[0.14em] text-brand uppercase transition duration-300 hover:bg-brand hover:text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
-                Call {FARM_PHONE_DISPLAY}
+                Call {settings.phoneDisplay}
               </a>
             </div>
             <button

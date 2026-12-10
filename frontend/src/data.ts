@@ -11,9 +11,9 @@ import type {
 } from "./types.ts"
 
 export const FARM_NAME = "Strong Livestock"
-export const FARM_PHONE = "+250788000000"
-export const FARM_PHONE_DISPLAY = "+250 788 000 000"
-export const FARM_WHATSAPP = "250788000000"
+export const FARM_PHONE = "+250783839970"
+export const FARM_PHONE_DISPLAY = "+250 783 839 970"
+export const FARM_WHATSAPP = "250783839970"
 export const FARM_EMAIL = "desk@stronglivestock.rw"
 export const FARM_HOURS = "By appointment · 7:00 AM – 6:00 PM"
 export const FARM_LOCATION = "Rugerero, Rwanda"
@@ -45,7 +45,8 @@ export const impactTiles: readonly ImpactTile[] = [
   {
     id: "barn",
     kind: "image",
-    image: images.pigFacing,
+    image:
+      "https://res.cloudinary.com/efzpryhb/image/upload/v1796078004/P1024997_converted_iusls1.avif",
     alt: "Daily livestock care on the Strong Livestock farm",
   },
   {
@@ -78,45 +79,46 @@ export const impactTiles: readonly ImpactTile[] = [
   },
 ]
 
+export const aboutSectionHeading = "Why Strong Livestock?" as const
+
 export const aboutPanels: readonly AboutPanel[] = [
   {
-    id: "history",
-    title: "Our background",
-    text: "Founded in 2024 by Byusa Armstrong and Inshimwe Arielle in Rugerero. The herd grew past 50 before the founders sold it to improve infrastructure and their breeding strategy.",
+    id: "housing",
+    title: "Improved pig housing",
+    text: "We rebuilt our pens with a clearer layout, stronger partitions, and room to grow the herd without crowding. Better airflow and drainage keep the pens cleaner and pigs more comfortable day to day. Handling is safer for the team, with wider alleys and practical gates for moving stock. Stronger biosecurity between groups reduces stress and disease risk as we scale. This housing is the foundation for reliable commercial production in Rugerero.",
     image: {
-      src: images.unsplashStoryStart,
-      alt: "Farmers at work building a growing livestock business",
+      src: images.pigFacing,
+      alt: "Improved pig housing at Strong Livestock",
     },
     href: "/story",
     ctaLabel: "Visit full story",
   },
   {
-    id: "mission",
-    title: "Why Strong Livestock?",
-    text: "Improved pig housing. Reliable water. Automated drinkers. Stronger recordkeeping. We are investing in the practical systems behind better commercial farming.",
+    id: "water",
+    title: "Reliable water",
+    text: "A dependable on-farm water system means we no longer lose hours hauling water by hand. Pigs drink when they need to, which supports growth, health, and calmer daily routines. The setup frees the team to focus on feeding, cleaning, and accurate records instead of constant water runs. Steady supply also makes it easier to plan expansion without worrying about dry periods. Reliable water is basic infrastructure—and we treat it as essential farm operations.",
     image: {
       src: images.pigsPair,
-      alt: "Pigs raised for sale and farm income",
+      alt: "Pigs with reliable water on the farm",
     },
     href: "/story",
-    ctaLabel: "Read more of our story",
+    ctaLabel: "Read our story",
   },
   {
-    id: "vision",
-    title: "What we offer",
-    text: "",
-    items: ["Commercial live pigs", "Piglets & breeding stock", "Farming consultation"],
+    id: "drinkers",
+    title: "Automated drinkers",
+    text: "Automated drinkers keep fresh water at the pen so every group can drink without waiting on a bucket round. Less manual work through the day means fewer missed checks and more consistent care. Cleaner, steady access supports healthier stock and better feed conversion over time. The system scales with the herd as we add pens and breeding plans. It is a simple upgrade that pays off in routine, animal welfare, and farm discipline.",
     image: {
-      src: images.unsplashVisionFarmland,
-      alt: "Open farmland for regenerative crops and livestock",
+      src: images.pigStanding,
+      alt: "Automated drinkers and daily farm routines",
     },
-    href: "/shop",
-    ctaLabel: "View products",
+    href: "/#services",
+    ctaLabel: "Explore our services",
   },
 ]
 
 export const servicesHeading = {
-  title: "How you can buy from Strong Livestock",
+  title: "What we offer",
 } as const
 
 /**
@@ -148,35 +150,39 @@ export const shopCategories: readonly ShopCategory[] = [
 export const serviceCards: readonly ServiceCard[] = [
   {
     id: "b2b",
-    title: "B2B live pigs",
-    detail: "Butcheries & traders",
+    title: "Commercial live pigs",
+    detail:
+      "Livestock for butcheries, traders, and other commercial buyers. Contact us for current stock and purchasing arrangements.",
     image: images.pigsGroup,
     alt: "Live pigs for butcheries and meat traders",
     href: "/shop/pigs",
     category: "pigs",
   },
   {
-    id: "household",
-    title: "Household pigs",
-    detail: "Families",
-    image: images.serviceHouseholdPigs,
-    alt: "Pigs for households and families",
-    href: "/shop/pigs",
-    category: "pigs",
-  },
-  {
     id: "breeding",
-    title: "Breeding stock",
-    detail: "Farmers & producers",
+    title: "Piglets & breeding stock",
+    detail:
+      "Our breeding program is being developed to serve farmers seeking productive livestock. Ask about future availability.",
     image: images.serviceBreedingStock,
     alt: "Breeding stock for farmers and livestock producers",
     href: "/shop/pigs",
     category: "pigs",
   },
   {
+    id: "household",
+    title: "Household pigs",
+    detail:
+      "Pigs for families and home use. We confirm size, availability, and price when you reach out—no fixed online pricing.",
+    image: images.serviceHouseholdPigs,
+    alt: "Pigs for households and families",
+    href: "/shop/pigs",
+    category: "pigs",
+  },
+  {
     id: "manure",
-    title: "Organic manure",
-    detail: "Crop farmers",
+    title: "Farm byproducts",
+    detail:
+      "We are exploring ways to put livestock manure to productive use in agriculture. Availability is confirmed directly with the farm.",
     image: images.serviceOrganicManure,
     alt: "Organic manure fertilizer for crop farmers",
     href: "/shop/manure",
@@ -205,6 +211,7 @@ export const shopProducts: readonly ShopProduct[] = [
     image: images.pigsGroup,
     alt: "Live pigs for B2B sale at Strong Livestock",
     category: "pigs",
+    saleType: "commercial_live",
     pricingMode: "per_kg",
     priceRwf: 2000,
     minKg: 30,
@@ -213,23 +220,27 @@ export const shopProducts: readonly ShopProduct[] = [
   {
     id: "household-pigs",
     name: "Household pigs",
-    detail: "Pigs for households and families—fixed price per animal",
+    detail: "Pigs for households and families—final price depends on size and weight",
     image: images.pigStanding,
     alt: "Pigs ready for household buyers",
     category: "pigs",
+    saleType: "household",
     pricingMode: "fixed",
-    priceRwf: 40000,
+    priceRwf: 35000,
+    priceRwfMax: 55000,
     reviews: 10,
   },
   {
     id: "breeding-stock",
     name: "Breeding stock",
-    detail: "Pigs for farmers and livestock producers—fixed price per animal",
+    detail: "Pigs for farmers and livestock producers—price varies by animal",
     image: images.pigletWeaning,
     alt: "Breeding stock for farmers and producers",
     category: "pigs",
+    saleType: "range_quote",
     pricingMode: "fixed",
-    priceRwf: 80000,
+    priceRwf: 60000,
+    priceRwfMax: 120000,
     reviews: 8,
   },
   {
@@ -239,6 +250,7 @@ export const shopProducts: readonly ShopProduct[] = [
     image: images.manureSustainability,
     alt: "Organic pig manure for crop farmers",
     category: "manure",
+    saleType: "per_kg",
     pricingMode: "per_kg",
     priceRwf: 150,
     minKg: 1,
@@ -251,8 +263,10 @@ export const shopProducts: readonly ShopProduct[] = [
     image: images.pigFieldWide,
     alt: "Visitors learning practical farming at Strong Livestock",
     category: "regen",
+    saleType: "range_quote",
     pricingMode: "fixed",
-    priceRwf: 25000,
+    priceRwf: 15000,
+    priceRwfMax: 45000,
     reviews: 5,
   },
 ]
@@ -419,8 +433,8 @@ export const contactCopy = {
 } as const
 
 export const consultationCopy = {
-  eyebrow: "On-farm consultation",
-  title: "Book time on the farm",
+  eyebrow: "From $15 a week to $15 a month",
+  title: "Request for availability",
   text: "Hands-on days in Rugerero with our team—see how we house pigs, manage water and feed, and keep records. Pick your length of stay; we confirm dates and payment on WhatsApp.",
   includes: [
     "Pens, water, and biosecurity walkthrough",

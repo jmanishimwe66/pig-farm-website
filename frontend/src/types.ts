@@ -26,6 +26,20 @@ export type ShopCategory = {
 /** How the product is priced at checkout request. */
 export type ShopPricingMode = "per_kg" | "fixed"
 
+/**
+ * How the product is sold on the storefront.
+ * - commercial_live / per_kg (manure) → cart checkout at RWF/kg
+ * - piglet / household / range_quote → price range, WhatsApp
+ * - fixed → single price cart
+ */
+export type ProductSaleType =
+  | "commercial_live"
+  | "per_kg"
+  | "piglet"
+  | "household"
+  | "range_quote"
+  | "fixed"
+
 export type ShopProduct = {
   id: string
   name: string
@@ -33,12 +47,17 @@ export type ShopProduct = {
   image: string
   alt: string
   category: ShopCategoryId
+  saleType: ProductSaleType
   pricingMode: ShopPricingMode
-  /** Unit price in RWF — per kg, or fixed per animal/item. */
+  /** Unit or min price in RWF (per kg, fixed, or range low). */
   priceRwf: number
+  /** Range high for piglet / household / range_quote. */
+  priceRwfMax?: number
   /** Minimum kilograms the buyer can order (per_kg only). */
   minKg?: number
   reviews: number
+  /** From CMS when Supabase catalog is enabled. */
+  isFeatured?: boolean
 }
 
 export type SearchEntry = {

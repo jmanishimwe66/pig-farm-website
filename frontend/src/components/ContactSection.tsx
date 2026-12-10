@@ -9,11 +9,12 @@ import {
   FARM_EMAIL,
   FARM_HOURS,
   FARM_LOCATION,
-  FARM_PHONE,
-  FARM_PHONE_DISPLAY,
-  FARM_WHATSAPP,
   interests,
 } from "../data.ts"
+import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import { submitConsultationBooking } from "../lib/consultationApi.ts"
+import { isSupabaseConfigured } from "../lib/supabase.ts"
+import { whatsappUrl } from "../lib/shopSettings.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
 type ContactSectionProps = {
@@ -22,6 +23,7 @@ type ContactSectionProps = {
 }
 
 export function ContactSection({ variant = "section", onOpenCheckout }: ContactSectionProps) {
+  const { settings } = useShopSettings()
   const isConsultation = variant === "section"
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
@@ -30,6 +32,8 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
   const [preferredStart, setPreferredStart] = useState("")
   const [notes, setNotes] = useState("")
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const estimatedTotal = consultationDays * consultationCopy.ratePerDayUsd
 
@@ -38,14 +42,37 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
     setConsultationDays(clamped)
   }
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
     if (name.trim().length < 2 || phone.trim().length < 3) return
     if (!isConsultation && !interest) return
 
+    setSubmitError(null)
+    setSubmitting(true)
+
+    let bookingRef: string | null = null
+
+    if (isConsultation && isSupabaseConfigured()) {
+      try {
+        bookingRef = await submitConsultationBooking({
+          customerName: name.trim(),
+          customerPhone: phone.trim(),
+          consultationDays,
+          ratePerDayUsd: consultationCopy.ratePerDayUsd,
+          preferredStart: preferredStart.trim(),
+          notes: notes.trim(),
+        })
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : "Could not save booking")
+        setSubmitting(false)
+        return
+      }
+    }
+
     const message = isConsultation
       ? [
           "Hello Strong Livestock — consultation booking request.",
+          bookingRef ? `Booking ref: ${bookingRef}` : "",
           `Name: ${name.trim()}`,
           `Phone: ${phone.trim()}`,
           `Consultation period: ${consultationDays} day${consultationDays === 1 ? "" : "s"} ($${consultationCopy.ratePerDayUsd}/day)`,
@@ -60,22 +87,24 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
           `Interest: ${interest}`,
           notes.trim() ? `Notes: ${notes.trim()}` : "",
         ]
-    window.open(`https://wa.me/${FARM_WHATSAPP}?text=${encodeURIComponent(message.filter(Boolean).join("\n"))}`, "_blank", "noopener,noreferrer")
+
+    window.open(whatsappUrl(settings, message.filter(Boolean).join("\n")), "_blank", "noopener,noreferrer")
     setSent(true)
+    setSubmitting(false)
   }
 
   if (isConsultation) {
     return (
       <section
-        id="contact"
-        className="scroll-mt-24 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden border-b border-white/10 bg-brand-deep px-4 py-6 text-white sm:px-6 sm:py-7 lg:px-8 lg:py-8"
+        id="consultation"
+        className="scroll-mt-24 flex min-h-0 flex-col border-b border-white/10 bg-brand-deep px-4 py-5 text-white sm:px-6 sm:py-6 lg:px-8 lg:py-8"
       >
-        <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12">
-          <div className="flex flex-col justify-center">
-            <p className="font-display text-[11px] font-semibold tracking-[0.2em] text-ochre uppercase">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12">
+          <div className="flex flex-col justify-start pt-1 lg:max-w-lg lg:pt-0">
+            <p className="font-display text-[10px] font-semibold tracking-[0.14em] text-ochre uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {consultationCopy.eyebrow}
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-wide text-white uppercase sm:text-3xl lg:text-4xl lg:leading-tight">
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-wide text-white uppercase sm:mt-2 sm:text-3xl lg:text-4xl lg:leading-tight">
               {consultationCopy.title}
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">{consultationCopy.text}</p>
@@ -121,18 +150,18 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
                   })}
                 </div>
 
-                <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-cream/60 px-3 py-2.5">
+                <div className="mt-2 flex max-w-sm items-center gap-2 rounded-lg border border-line bg-cream/60 px-2 py-1.5">
                   <button
                     type="button"
                     onClick={() => setDays(consultationDays - 1)}
                     disabled={consultationDays <= consultationCopy.minDays}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Fewer days"
                   >
-                    <Minus className="h-4 w-4" aria-hidden="true" />
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <div className="min-w-[8.5rem] flex-1 text-center">
-                    <p className="font-display text-lg font-bold tracking-wide text-brand sm:text-xl">
+                  <div className="min-w-[6.5rem] flex-1 text-center">
+                    <p className="font-display text-sm font-bold tracking-wide text-brand">
                       {consultationDays} day{consultationDays === 1 ? "" : "s"} / ${estimatedTotal}
                     </p>
                   </div>
@@ -140,10 +169,10 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
                     type="button"
                     onClick={() => setDays(consultationDays + 1)}
                     disabled={consultationDays >= consultationCopy.maxDays}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="More days"
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -206,12 +235,23 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
                 </div>
               </div>
 
-              <button type="submit" className={`${primaryButtonClass} mt-4 w-full gap-2`}>
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Request dates
+              {submitError ? (
+                <p className="mt-3 text-center text-xs text-red-700" role="alert">
+                  {submitError}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={submitting}
+                className={`${primaryButtonClass} mx-auto mt-4 w-auto gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.12em] disabled:opacity-60`}
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                {submitting ? "Saving…" : "Request dates"}
               </button>
               {sent ? (
-                <p className="mt-2 text-center text-xs text-muted">WhatsApp should open with your booking draft ready to send.</p>
+                <p className="mt-2 text-center text-xs text-muted">
+                  Booking saved when online. WhatsApp opens to confirm dates with the farm.
+                </p>
               ) : null}
           </form>
         </div>
@@ -242,12 +282,12 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
             </li>
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`tel:${FARM_PHONE}`} className={`${primaryButtonClass} gap-2`}>
+            <a href={`tel:${settings.phoneE164}`} className={`${primaryButtonClass} gap-2`}>
               <Phone className="h-4 w-4" aria-hidden="true" />
-              {FARM_PHONE_DISPLAY}
+              {settings.phoneDisplay}
             </a>
             <a
-              href={`https://wa.me/${FARM_WHATSAPP}`}
+              href={whatsappUrl(settings)}
               target="_blank"
               rel="noopener noreferrer"
               className={`${secondaryButtonClass} gap-2`}

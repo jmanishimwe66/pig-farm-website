@@ -2,16 +2,26 @@ import ArrowUpRight from "lucide-react/icons/arrow-up-right"
 import { impactTiles } from "../data.ts"
 import { isAppRoute, navigateHref } from "../navigation.ts"
 
+/** Mobile: text → image → text. sm+: original image → text → image → text. */
+const tileOrderClass: Record<string, string> = {
+  started: "order-1 sm:order-2",
+  barn: "order-2 sm:order-1",
+  apart: "order-3 sm:order-4",
+  breeds: "order-4 hidden sm:order-3 sm:block",
+}
+
 export function ImpactStrip() {
   return (
     <section aria-label="Farm impact highlights" className="bg-canvas px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {impactTiles.map((tile) => {
+          const orderClass = tileOrderClass[tile.id] ?? ""
+
           if (tile.kind === "image") {
             return (
               <div
                 key={tile.id}
-                className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] shadow-sm sm:aspect-auto sm:min-h-[22rem]"
+                className={`relative aspect-[4/5] overflow-hidden rounded-[1.5rem] shadow-sm sm:aspect-auto sm:min-h-[22rem] ${orderClass}`}
               >
                 <img
                   src={tile.image}
@@ -44,7 +54,7 @@ export function ImpactStrip() {
                 event.preventDefault()
                 navigateHref(tile.href)
               }}
-              className={`group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.5rem] p-6 shadow-sm transition duration-300 hover:-translate-y-0.5 sm:aspect-auto sm:min-h-[22rem] sm:p-7 ${toneClass}`}
+              className={`group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.5rem] p-6 shadow-sm transition duration-300 hover:-translate-y-0.5 sm:aspect-auto sm:min-h-[22rem] sm:p-7 ${toneClass} ${orderClass}`}
             >
               <span className="absolute top-5 right-5 grid h-10 w-10 place-items-center rounded-full bg-ink text-white transition duration-300 group-hover:bg-brand">
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -1,7 +1,17 @@
-import { useState } from "react"
-import { featuredShopProducts, shopCategories, shopIntro, shopProducts } from "../data.ts"
+import { shopCategories, shopIntro } from "../data.ts"
+import { useShopCatalog } from "../context/ShopCatalogContext.tsx"
+import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import {
+  buildProductWhatsAppMessage,
+  formatProductPrice,
+  isPerKgSaleType,
+  productCardSubtitle,
+  usesCartCheckout,
+} from "../lib/productPricing.ts"
+import { whatsappUrl } from "../lib/shopSettings.ts"
 import type { CatalogItem, ShopCategoryId, ShopProduct } from "../types.ts"
-import { primaryButtonClass, secondaryButtonClass } from "../ui.ts"
+import { secondaryButtonClass } from "../ui.ts"
+import { EcommerceProductCard } from "./EcommerceProductCard.tsx"
 
 type ShopSectionProps = {
   onAdd: (item: CatalogItem, qty?: number) => void
@@ -12,10 +22,6 @@ type ShopSectionProps = {
   category?: ShopCategoryId | null
 }
 
-function formatRwf(amount: number) {
-  return `${amount.toLocaleString("en-US")} RWF`
-}
-
 function ProductCard({
   product,
   onAdd,
@@ -23,110 +29,56 @@ function ProductCard({
   product: ShopProduct
   onAdd: (item: CatalogItem, qty?: number) => void
 }) {
-  const isPerKg = product.pricingMode === "per_kg"
-  const minKg = product.minKg ?? 1
-  const [kg, setKg] = useState(String(minKg))
-  const [qty, setQty] = useState(1)
+  const { settings } = useShopSettings()
+  const minKg = product.minKg ?? (product.saleType === "commercial_live" ? 30 : 1)
+  const checkoutOnCart = usesCartCheckout(product.saleType)
 
-  const kgValue = Number.parseInt(kg, 10)
-  const kgValid = Number.isFinite(kgValue) && kgValue >= minKg
+  function handleBuy() {
+    if (!checkoutOnCart) {
+      window.open(whatsappUrl(settings, buildProductWhatsAppMessage(product)), "_blank", "noopener,noreferrer")
+      return
+    }
 
-  function handleAdd() {
-    if (isPerKg) {
-      if (!kgValid) return
+    if (isPerKgSaleType(product.saleType)) {
       onAdd(
         {
           id: product.id,
           name: product.name,
-          detail: `${formatRwf(product.priceRwf)} per kg · ${kgValue} kg`,
+          detail: `${formatProductPrice(product)} · min ${minKg} kg`,
         },
-        kgValue,
+        minKg,
       )
       return
     }
+
     onAdd(
       {
         id: product.id,
         name: product.name,
-        detail: formatRwf(product.priceRwf),
+        detail: formatProductPrice(product),
       },
-      qty,
+      1,
     )
   }
 
   return (
-    <article className="flex flex-col text-center">
-      <div className="overflow-hidden rounded-3xl bg-cream shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-        <img
-          src={product.image}
-          alt={product.alt}
-          loading="lazy"
-          className="aspect-[3/4] h-auto w-full object-cover"
-        />
-      </div>
-      <h3 className="mt-4 font-display text-base font-bold tracking-wide text-ink">{product.name}</h3>
-      <p className="mt-2 text-sm font-semibold text-ink">
-        {isPerKg ? `${formatRwf(product.priceRwf)} per kg` : formatRwf(product.priceRwf)}
-      </p>
-      <div className="mt-3">
-        {isPerKg ? (
-          <>
-            <label className="sr-only" htmlFor={`kg-${product.id}`}>
-              Kilograms of {product.name} (minimum {minKg} kg)
-            </label>
-            <input
-              id={`kg-${product.id}`}
-              type="number"
-              inputMode="numeric"
-              min={minKg}
-              step={1}
-              value={kg}
-              onChange={(event) => setKg(event.target.value)}
-              placeholder={`Min ${minKg} kg`}
-              className="h-11 w-full rounded-full border border-line bg-surface px-4 text-center text-sm text-ink focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20"
-            />
-          </>
-        ) : (
-          <div className="flex h-11 items-center overflow-hidden rounded-full border border-line bg-surface">
-            <button
-              type="button"
-              aria-label={`Decrease quantity of ${product.name}`}
-              onClick={() => setQty((value) => Math.max(1, value - 1))}
-              className="grid h-11 w-11 place-items-center text-ink transition hover:bg-cream"
-            >
-              −
-            </button>
-            <span className="flex-1 text-sm font-semibold tabular-nums" aria-live="polite">
-              {qty}
-            </span>
-            <button
-              type="button"
-              aria-label={`Increase quantity of ${product.name}`}
-              onClick={() => setQty((value) => Math.min(99, value + 1))}
-              className="grid h-11 w-11 place-items-center text-ink transition hover:bg-cream"
-            >
-              +
-            </button>
-          </div>
-        )}
-        <p className={`mt-1.5 min-h-4 text-xs ${isPerKg ? "text-muted" : "invisible"}`} aria-hidden={!isPerKg}>
-          {isPerKg ? `Minimum ${minKg} kg` : "Minimum"}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={handleAdd}
-        disabled={isPerKg && !kgValid}
-        className={`${primaryButtonClass} mt-3 w-full px-5 py-2.5 shadow-[0_6px_16px_rgba(23,61,43,0.22)] disabled:cursor-not-allowed disabled:opacity-50`}
-      >
-        Add
-      </button>
-    </article>
+    <EcommerceProductCard
+      className="mx-auto sm:mx-0"
+      title={product.name}
+      subtitle={productCardSubtitle(product)}
+      description={product.detail}
+      price={formatProductPrice(product)}
+      images={[product.image]}
+      buyLabel={checkoutOnCart ? "Buy Now" : "WhatsApp"}
+      onBuyClick={handleBuy}
+    />
   )
 }
 
 export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, category = null }: ShopSectionProps) {
-  const products = variant === "full" ? shopProducts : featuredShopProducts
+  const { products: catalog, featuredProducts, loading } = useShopCatalog()
+  const catalogFiltered = category ? catalog.filter((product) => product.category === category) : catalog
+  const products = variant === "full" ? catalogFiltered : featuredProducts
   const isFull = variant === "full"
   const activeCategory = shopCategories.find((entry) => entry.id === category) ?? null
   const heroTitle = activeCategory?.label ?? shopIntro.pageTitle
@@ -158,11 +110,15 @@ export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, catego
         </section>
 
         <section className="border-t border-line px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={onAdd} />
-            ))}
-          </div>
+          {loading ? (
+            <p className="mx-auto max-w-7xl text-sm text-muted">Loading products…</p>
+          ) : (
+            <div className="mx-auto grid max-w-7xl justify-items-center gap-8 sm:grid-cols-2 sm:justify-items-stretch lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} onAdd={onAdd} />
+              ))}
+            </div>
+          )}
         </section>
       </div>
     )
@@ -170,16 +126,16 @@ export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, catego
 
   return (
     <section id="shop" className="scroll-mt-24 bg-surface px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2.1fr)] lg:items-start lg:gap-12">
-        <div className="max-w-sm lg:pt-2">
-          <h2 className="font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+          <h2 className="max-w-xl font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
             {shopIntro.title}
           </h2>
-          <button type="button" onClick={onOpenFullShop} className={`${secondaryButtonClass} mt-6`}>
+          <button type="button" onClick={onOpenFullShop} className={`${secondaryButtonClass} shrink-0`}>
             {shopIntro.ctaLabel}
           </button>
-        </div>
-        <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+        </header>
+        <div className="mt-10 grid justify-items-center gap-6 sm:mt-12 sm:grid-cols-2 sm:justify-items-stretch sm:gap-8 lg:grid-cols-3">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} onAdd={onAdd} />
           ))}

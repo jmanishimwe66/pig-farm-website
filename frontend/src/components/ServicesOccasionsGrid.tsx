@@ -33,21 +33,28 @@ export function ServicesOccasionsGrid({ onBrowseAll }: ServicesOccasionsGridProp
                 loading="lazy"
                 className="h-full w-full max-w-none object-cover transition duration-500 group-hover:scale-105"
               />
-              <span className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-ochre text-white shadow-md transition duration-300 group-hover:bg-ochre-deep">
+              <div
+                className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(15,42,30,0.75)_100%)] transition duration-300 group-hover:opacity-0"
+                aria-hidden="true"
+              />
+              <span className="absolute top-4 right-4 z-20 grid h-11 w-11 place-items-center rounded-full bg-ochre text-white shadow-md transition duration-300 group-hover:bg-ink group-hover:text-white">
                 <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div className="absolute right-4 bottom-5 left-4">
-                <p className="font-display text-lg font-bold tracking-wide text-white uppercase drop-shadow-md sm:text-xl">
-                  {card.title}
-                </p>
-                <p className="mt-1.5 text-sm leading-snug text-white/85 drop-shadow-sm">{card.detail}</p>
+              <p className="absolute right-4 bottom-5 left-4 z-10 font-display text-lg font-bold tracking-wide text-white uppercase drop-shadow-md transition duration-300 group-hover:opacity-0 sm:text-xl">
+                {card.title}
+              </p>
+              <div
+                className="absolute inset-0 z-10 flex translate-y-full flex-col justify-end bg-ochre p-5 text-ink transition-transform duration-500 ease-out group-focus-within:translate-y-0 group-hover:translate-y-0 sm:p-6"
+              >
+                <p className="font-display text-lg font-bold tracking-wide uppercase sm:text-xl">{card.title}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink/85">{card.detail}</p>
               </div>
             </a>
           ))}
         </div>
         <div className="mt-10 flex justify-center">
           <button type="button" onClick={onBrowseAll} className={primaryButtonClass}>
-            All services
+            View farm shop
           </button>
         </div>
       </div>

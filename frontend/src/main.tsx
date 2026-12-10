@@ -7,9 +7,15 @@ import "@fontsource/montserrat/600.css"
 import "@fontsource/montserrat/700.css"
 import "./index.css"
 import App from "./App.tsx"
+import { ShopCatalogProvider } from "./context/ShopCatalogContext.tsx"
+import { ShopSettingsProvider } from "./context/ShopSettingsContext.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <ShopSettingsProvider>
+      <ShopCatalogProvider>
+        <App />
+      </ShopCatalogProvider>
+    </ShopSettingsProvider>
   </StrictMode>,
 )

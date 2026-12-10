@@ -1,6 +1,7 @@
 import Mail from "lucide-react/icons/mail"
 import Phone from "lucide-react/icons/phone"
-import { FARM_EMAIL, FARM_PHONE, FARM_PHONE_DISPLAY, topBarTagline } from "../data.ts"
+import { FARM_EMAIL, topBarTagline } from "../data.ts"
+import { useShopSettings } from "../context/ShopSettingsContext.tsx"
 
 function SocialIcon({ kind }: { kind: "facebook" | "instagram" }) {
   if (kind === "facebook") {
@@ -18,14 +19,16 @@ function SocialIcon({ kind }: { kind: "facebook" | "instagram" }) {
 }
 
 export function TopNotificationBar() {
+  const { settings } = useShopSettings()
+
   return (
     <div className="bg-brand-deep text-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p className="text-white/90">{topBarTagline}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a href={`tel:${FARM_PHONE}`} className="inline-flex items-center gap-1.5 font-medium transition hover:text-ochre">
+          <a href={`tel:${settings.phoneE164}`} className="inline-flex items-center gap-1.5 font-medium transition hover:text-ochre">
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            {FARM_PHONE_DISPLAY}
+            {settings.phoneDisplay}
           </a>
           <a
             href={`mailto:${FARM_EMAIL}`}

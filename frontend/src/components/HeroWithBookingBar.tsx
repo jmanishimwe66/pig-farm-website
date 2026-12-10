@@ -23,7 +23,7 @@ export function HeroWithBookingBar() {
           preload="auto"
           aria-label={heroCopy.videoLabel}
         >
-          <source src={heroCopy.video} type="video/mp4" />
+          <source src={heroCopy.video} type="video/webm" />
         </video>
         <div
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,18,0.35)_0%,rgba(20,20,18,0.55)_45%,rgba(20,20,18,0.82)_100%)]"
