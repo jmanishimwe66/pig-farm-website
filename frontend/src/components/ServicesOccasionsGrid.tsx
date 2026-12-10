@@ -1,4 +1,5 @@
 import ArrowUpRight from "lucide-react/icons/arrow-up-right"
+import { SiteImage } from "./SiteImage.tsx"
 import { serviceCards, servicesHeading } from "../data.ts"
 import { navigateHref } from "../navigation.ts"
 import { primaryButtonClass } from "../ui.ts"
@@ -27,10 +28,10 @@ export function ServicesOccasionsGrid({ onBrowseAll }: ServicesOccasionsGridProp
               }}
               className="group relative aspect-[3/4] overflow-hidden rounded-3xl shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
-              <img
+              <SiteImage
                 src={card.image}
                 alt={card.alt}
-                loading="lazy"
+                sizes="(max-width: 640px) 45vw, 25vw"
                 className="h-full w-full max-w-none object-cover transition duration-500 group-hover:scale-105"
               />
               <div

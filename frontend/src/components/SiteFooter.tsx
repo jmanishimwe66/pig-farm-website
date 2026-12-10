@@ -8,7 +8,7 @@ import {
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { goToConsultationSection, goToContactSection, goToView } from "../navigation.ts"
-import { LogoMark } from "./Icons.tsx"
+import { BrandLogo } from "./BrandLogo.tsx"
 
 const year = new Date().getFullYear()
 
@@ -50,11 +50,9 @@ export function SiteFooter({
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.7fr))] lg:gap-12">
           <div id="contact" className="scroll-mt-24">
             <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white">
-                <LogoMark />
-              </span>
+              <BrandLogo onDark />
               <div>
-                <p className="font-display text-lg font-bold tracking-wide uppercase">Strong Livestock</p>
+                <p className="sr-only">Strong Livestock</p>
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-ochre uppercase">Rugerero, Rwanda</p>
               </div>
             </div>

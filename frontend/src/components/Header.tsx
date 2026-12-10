@@ -5,7 +5,7 @@ import X from "lucide-react/icons/x"
 import { navItems } from "../data.ts"
 import { useActiveSection } from "../hooks.ts"
 import { goToContactSection, goToView, isAppRoute, navigateHref, viewFromPath } from "../navigation.ts"
-import { LogoMark } from "./Icons.tsx"
+import { BrandLogo } from "./BrandLogo.tsx"
 
 type HeaderProps = {
   onGetInTouch: () => void
@@ -24,13 +24,7 @@ function Logo({ onNavigate }: { onNavigate: () => void }) {
       }}
       className="flex shrink-0 items-center gap-2.5"
     >
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-brand text-white shadow-sm">
-        <LogoMark />
-      </span>
-      <span className="leading-none">
-        <span className="block font-display text-lg font-bold tracking-wide text-ink uppercase">Strong</span>
-        <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-brand uppercase">Livestock</span>
-      </span>
+      <BrandLogo />
     </a>
   )
 }

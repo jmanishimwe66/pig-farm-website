@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { AboutAccordion } from "./components/AboutAccordion.tsx"
 import { AboutPage } from "./components/AboutPage.tsx"
-import { AdminPage } from "./components/admin/AdminPage.tsx"
 import { CartPage } from "./components/CartPage.tsx"
 import { CheckoutPage } from "./components/CheckoutPage.tsx"
 import { ContactSection } from "./components/ContactSection.tsx"
@@ -25,6 +24,10 @@ import {
   type ShopCategoryParam,
 } from "./navigation.ts"
 import type { CatalogItem, OrderLine } from "./types.ts"
+
+const AdminPage = lazy(() =>
+  import("./components/admin/AdminPage.tsx").then((mod) => ({ default: mod.AdminPage })),
+)
 
 const CART_STORAGE_KEY = "strong-livestock-cart-v1"
 
@@ -186,7 +189,11 @@ export default function App() {
 
           {view === "checkout" ? <CheckoutPage lines={lines} onEditCart={openCart} /> : null}
 
-          {view === "admin" ? <AdminPage key={adminSectionFromPath()} /> : null}
+          {view === "admin" ? (
+            <Suspense fallback={<div className="min-h-screen bg-canvas p-8 text-sm text-muted">Loading admin…</div>}>
+              <AdminPage key={adminSectionFromPath()} />
+            </Suspense>
+          ) : null}
         </main>
         {isAdminView ? null : (
           <SiteFooter

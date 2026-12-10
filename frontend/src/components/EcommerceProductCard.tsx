@@ -1,5 +1,6 @@
 import { useState } from "react"
 import ArrowUpRight from "lucide-react/icons/arrow-up-right"
+import { SiteImage } from "./SiteImage.tsx"
 
 const DEFAULT_IMAGES = [
   "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=800&q=80",
@@ -40,9 +41,10 @@ export function EcommerceProductCard({
       className={`w-full max-w-[340px] overflow-hidden rounded-[28px] border border-line bg-surface p-3.5 shadow-sm lg:max-w-none ${className}`}
     >
       <div className="group relative aspect-square w-full overflow-hidden rounded-[20px] bg-cream">
-        <img
+        <SiteImage
           src={activeImage}
           alt={title}
+          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 340px"
           className="h-full w-full object-cover"
         />
 

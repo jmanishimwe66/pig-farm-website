@@ -12,7 +12,7 @@ import { whatsappUrl } from "../lib/shopSettings.ts"
 import { navigateHref } from "../navigation.ts"
 import type { FarmBlogPost, OrderLine, RequestDraft } from "../types.ts"
 import { fieldClass, primaryButtonClass } from "../ui.ts"
-import { LogoMark } from "./Icons.tsx"
+import { BrandLogo } from "./BrandLogo.tsx"
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
@@ -209,9 +209,7 @@ export function CartDrawer({
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
         {lines.length === 0 ? (
           <div className="mb-6 rounded-2xl bg-cream px-4 py-5 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-brand">
-              <LogoMark />
-            </span>
+            <BrandLogo variant="mark" className="mx-auto" />
             <p className="mt-3 font-display text-base font-bold text-ink">Your order list is empty</p>
             <p className="mt-1 text-sm text-muted">
               Browse the shop below. Weight and price are confirmed when you call the farm.

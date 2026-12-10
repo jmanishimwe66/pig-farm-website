@@ -6,6 +6,7 @@ import CalendarClock from "lucide-react/icons/calendar-clock"
 import ShoppingBag from "lucide-react/icons/shopping-bag"
 import Store from "lucide-react/icons/store"
 import { FARM_NAME } from "../../data.ts"
+import { BrandLogo } from "../BrandLogo.tsx"
 import { adminSectionFromPath, goToAdminSection, goToView, type AdminSection } from "../../navigation.ts"
 
 type AdminLayoutProps = {
@@ -31,6 +32,7 @@ export function AdminLayout({ children, userEmail, onSignOut, section }: AdminLa
         <aside className="z-20 border-b border-white/10 bg-[#13261c] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-5 lg:py-8">
           <div className="flex items-center justify-between gap-3 lg:block">
             <div>
+              <BrandLogo variant="mark" onDark className="mb-4" />
               <p className="text-[10px] font-semibold tracking-[0.2em] text-ochre uppercase">Admin</p>
               <h1 className="mt-1 font-display text-lg font-bold">{FARM_NAME}</h1>
               {userEmail ? <p className="mt-1 truncate text-xs text-white/60">{userEmail}</p> : null}

@@ -29,6 +29,7 @@ export const navItems = [
 ] as const
 
 export const heroCopy = {
+  poster: images.hero,
   title: "Commercial pig farming. Built on better systems.",
   subtitle:
     "Strong Livestock is building a modern pig production business in Rugerero, Rwanda, with upgraded infrastructure, disciplined management, and a long-term commitment to reliable livestock supply.",

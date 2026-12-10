@@ -21,35 +21,26 @@ export const images = {
   hero: heroPng,
   heroVideo,
 
-  /** About: housing · Impact: barn */
   pigFacing: farm10,
-  /** About: water · Impact: breeds photo */
   pigsPair: farm02,
-  /** About: drinkers */
   pigStanding: farm03,
-  /** Services: B2B / commercial pigs */
   pigsGroup: farm05,
   serviceBreedingStock: farm04,
   serviceHouseholdPigs: farm06,
   serviceOrganicManure,
 
-  /** Manure, regen, backdrop-style shots */
   manureSustainability: farm07,
   unsplashServicesBackdrop: farm07,
-  /** Wide farm / visits / land */
   pigFieldWide: farm08,
   unsplashVisionFarmland: farm08,
   unsplashWhatWeDoLand: farm08,
 
-  /** Story beginning / yards */
   pigletsYard: farm09,
   unsplashStoryStart: farm09,
 
-  /** Young stock · shop breeding product */
   pigletWeaning: farm01,
   pigletBabyFace: farm10,
 
-  /** Close-ups / profile accents */
   pigCloseupTall: farm11,
   pigProfileTall: farm11,
 

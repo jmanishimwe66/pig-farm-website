@@ -1,4 +1,5 @@
 import ArrowUpRight from "lucide-react/icons/arrow-up-right"
+import { SiteImage } from "./SiteImage.tsx"
 import { impactTiles } from "../data.ts"
 import { isAppRoute, navigateHref } from "../navigation.ts"
 
@@ -23,10 +24,10 @@ export function ImpactStrip() {
                 key={tile.id}
                 className={`relative aspect-[4/5] overflow-hidden rounded-[1.5rem] shadow-sm sm:aspect-auto sm:min-h-[22rem] ${orderClass}`}
               >
-                <img
+                <SiteImage
                   src={tile.image}
                   alt={tile.alt}
-                  loading="lazy"
+                  sizes="(max-width: 1024px) 50vw, 25vw"
                   className="h-full w-full object-cover"
                 />
               </div>

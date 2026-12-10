@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import ChevronLeft from "lucide-react/icons/chevron-left"
 import ChevronRight from "lucide-react/icons/chevron-right"
+import { SiteImage } from "./SiteImage.tsx"
 import { aboutPanels, aboutSectionHeading } from "../data.ts"
 
 export function AboutAccordion() {
@@ -38,10 +39,10 @@ export function AboutAccordion() {
                 className="flex w-[min(82vw,20.5rem)] shrink-0 snap-center flex-col overflow-hidden rounded-[1.5rem] border border-line/90 bg-surface shadow-sm"
               >
                 <div className="relative aspect-[5/4] w-full overflow-hidden">
-                  <img
+                  <SiteImage
                     src={panel.image.src}
                     alt={panel.image.alt}
-                    loading="lazy"
+                    sizes="82vw"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -93,24 +94,15 @@ export function AboutAccordion() {
             className="relative mx-auto h-[min(72dvh,26rem)] w-full max-w-xl overflow-hidden rounded-[1.75rem] shadow-md sm:h-[min(76dvh,30rem)] sm:max-w-2xl lg:mx-0 lg:h-[80dvh] lg:max-w-[38rem] lg:justify-self-start"
             aria-label="Farm imagery for mission, vision, and history"
           >
-            {aboutPanels.map((panel) => {
-              const focused = activeId === panel.id
-              return (
-                <img
-                  key={panel.id}
-                  src={panel.image.src}
-                  alt={panel.image.alt}
-                  width={640}
-                  height={800}
-                  loading="lazy"
-                  className={`absolute inset-0 h-full w-full object-cover motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-out ${
-                    focused
-                      ? "z-10 scale-100 opacity-100"
-                      : "pointer-events-none z-0 scale-[1.04] opacity-0"
-                  }`}
-                />
-              )
-            })}
+            {activePanel ? (
+              <SiteImage
+                key={activePanel.id}
+                src={activePanel.image.src}
+                alt={activePanel.image.alt}
+                sizes="(max-width: 1024px) 45vw, 38rem"
+                className="absolute inset-0 h-full w-full object-cover motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-out"
+              />
+            ) : null}
             <figcaption className="sr-only">{activePanel?.title}: {activePanel?.image.alt}</figcaption>
           </figure>
 

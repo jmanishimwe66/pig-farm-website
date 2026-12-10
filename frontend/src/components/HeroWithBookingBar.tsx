@@ -1,8 +1,25 @@
+import { useEffect, useState } from "react"
 import { heroCopy } from "../data.ts"
 import { goToView } from "../navigation.ts"
 import { primaryButtonClass } from "../ui.ts"
 
 export function HeroWithBookingBar() {
+  const [videoSrc, setVideoSrc] = useState<string | null>(null)
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduceMotion) return
+
+    const start = () => setVideoSrc(heroCopy.video)
+
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 2000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const t = window.setTimeout(start, 400)
+    return () => window.clearTimeout(t)
+  }, [])
+
   function openServices() {
     goToView("home")
     window.setTimeout(() => {
@@ -14,17 +31,30 @@ export function HeroWithBookingBar() {
     <section id="home" className="relative scroll-mt-0">
       <h1 className="sr-only">{heroCopy.title}</h1>
       <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-[#141412] sm:min-h-[calc(100dvh-5rem)]">
-        <video
-          className="absolute inset-0 h-full w-full max-w-none object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-label={heroCopy.videoLabel}
-        >
-          <source src={heroCopy.video} type="video/webm" />
-        </video>
+        <img
+          src={heroCopy.poster}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+          className={`absolute inset-0 h-full w-full max-w-none object-cover transition-opacity duration-700 ${
+            videoSrc ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        {videoSrc ? (
+          <video
+            className="absolute inset-0 h-full w-full max-w-none object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={heroCopy.poster}
+            aria-label={heroCopy.videoLabel}
+          >
+            <source src={videoSrc} type="video/webm" />
+          </video>
+        ) : null}
         <div
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,18,0.35)_0%,rgba(20,20,18,0.55)_45%,rgba(20,20,18,0.82)_100%)]"
           aria-hidden="true"
@@ -34,11 +64,7 @@ export function HeroWithBookingBar() {
             {heroCopy.title}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => goToView("shop")}
-              className={primaryButtonClass}
-            >
+            <button type="button" onClick={() => goToView("shop")} className={primaryButtonClass}>
               {heroCopy.primaryCta}
             </button>
             <button
