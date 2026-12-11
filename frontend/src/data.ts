@@ -1,4 +1,5 @@
 import { images } from "./assets/images.ts"
+import { shopToolbarBucket } from "./lib/shopFilters.ts"
 import type {
   AboutPanel,
   CatalogItem,
@@ -8,6 +9,7 @@ import type {
   ServiceCard,
   ShopCategory,
   ShopProduct,
+  ShopToolbarFilterId,
 } from "./types.ts"
 
 export const FARM_NAME = "Strong Livestock"
@@ -55,9 +57,9 @@ export const impactTiles: readonly ImpactTile[] = [
     kind: "stat",
     label: "Our background",
     text: "Founded in 2024 in Rugerero—two pigs, a herd that grew past 50, then a pause to rebuild pens, water, and breeding plans before expanding again.",
-    href: "/story",
+    href: "/about",
     tone: "cream",
-    ctaLabel: "Visit full story",
+    ctaLabel: "About us",
   },
   {
     id: "breeds",
@@ -91,8 +93,8 @@ export const aboutPanels: readonly AboutPanel[] = [
       src: images.pigFacing,
       alt: "Improved pig housing at Strong Livestock",
     },
-    href: "/story",
-    ctaLabel: "Visit full story",
+    href: "/about",
+    ctaLabel: "About us",
   },
   {
     id: "water",
@@ -102,8 +104,8 @@ export const aboutPanels: readonly AboutPanel[] = [
       src: images.pigsPair,
       alt: "Pigs with reliable water on the farm",
     },
-    href: "/story",
-    ctaLabel: "Read our story",
+    href: "/about",
+    ctaLabel: "About us",
   },
   {
     id: "drinkers",
@@ -122,29 +124,59 @@ export const servicesHeading = {
   title: "What we offer",
 } as const
 
-/**
- * Shop categories for /shop/:id filtering (filter UI later).
- * Landing service cards map onto these with clearer sales-channel labels.
- */
+/** High-level offerings (About page). */
 export const shopCategories: readonly ShopCategory[] = [
   {
     id: "pigs",
     label: "Live pigs & breeding stock",
     description:
       "B2B live pigs sold per kg to butcheries and meat traders; households and breeding buyers pay a fixed price by size.",
-    href: "/shop/pigs",
+    href: "/shop",
   },
   {
     id: "manure",
     label: "Organic manure",
     description: "Organic manure fertilizer for crop farmers—sold by the kilogram.",
-    href: "/shop/manure",
+    href: "/shop/other-farm",
   },
   {
     id: "regen",
     label: "Regenerative farming",
     description: "Farm visits and learning tied to our five-hectare regenerative plans.",
-    href: "/shop/regen",
+    href: "/shop/other-farm",
+  },
+]
+
+/** Shop toolbar — four customer-facing groups (sale_type for pigs; manure/regen → other farm). */
+export const shopToolbarFilters: readonly {
+  id: ShopToolbarFilterId
+  label: string
+  description: string
+  href: string
+}[] = [
+  {
+    id: "piglet",
+    label: "Piglet",
+    description: "Young pigs for farmers and growers—confirm price and availability on WhatsApp.",
+    href: "/shop/piglet",
+  },
+  {
+    id: "b2b",
+    label: "B2B pig",
+    description: "Live pigs for butcheries and meat traders, sold by weight (per kg).",
+    href: "/shop/b2b",
+  },
+  {
+    id: "breeding-household",
+    label: "Breeding & household pig",
+    description: "Breeding stock and pigs for families—priced by animal or size on WhatsApp.",
+    href: "/shop/breeding-household",
+  },
+  {
+    id: "other-farm",
+    label: "Other farm product",
+    description: "Manure, farm visits, and other produce from Strong Livestock.",
+    href: "/shop/other-farm",
   },
 ]
 
@@ -156,7 +188,7 @@ export const serviceCards: readonly ServiceCard[] = [
       "Livestock for butcheries, traders, and other commercial buyers. Contact us for current stock and purchasing arrangements.",
     image: images.pigsGroup,
     alt: "Live pigs for butcheries and meat traders",
-    href: "/shop/pigs",
+    href: "/shop/b2b",
     category: "pigs",
   },
   {
@@ -166,7 +198,7 @@ export const serviceCards: readonly ServiceCard[] = [
       "Our breeding program is being developed to serve farmers seeking productive livestock. Ask about future availability.",
     image: images.serviceBreedingStock,
     alt: "Breeding stock for farmers and livestock producers",
-    href: "/shop/pigs",
+    href: "/shop/piglet",
     category: "pigs",
   },
   {
@@ -176,7 +208,7 @@ export const serviceCards: readonly ServiceCard[] = [
       "Pigs for families and home use. We confirm size, availability, and price when you reach out—no fixed online pricing.",
     image: images.serviceHouseholdPigs,
     alt: "Pigs for households and families",
-    href: "/shop/pigs",
+    href: "/shop/breeding-household",
     category: "pigs",
   },
   {
@@ -186,7 +218,7 @@ export const serviceCards: readonly ServiceCard[] = [
       "We are exploring ways to put livestock manure to productive use in agriculture. Availability is confirmed directly with the farm.",
     image: images.serviceOrganicManure,
     alt: "Organic manure fertilizer for crop farmers",
-    href: "/shop/manure",
+    href: "/shop/other-farm",
     category: "manure",
   },
 ]
@@ -199,9 +231,23 @@ export const shopIntro = {
   ctaLabel: "Shop now",
   ctaHref: "/shop",
   pageTitle: "Farm shop",
+  pageLead:
+    "Live pigs, organic manure, and regen offerings from our Rugerero farm—priced per product with WhatsApp or cart checkout.",
   pageParagraphs: [
     "Strong Livestock raises and sells pigs from our farm in Rugerero. Ask about live stock, manure for soil fertility, and upcoming crop produce as we grow regenerative farming on our five hectares.",
   ],
+} as const
+
+export const cartPageHero = {
+  title: "Shopping cart",
+  lead: "Review your order list. Weight and price are confirmed with the farm before payment.",
+  ctaLabel: "Browse shop",
+  ctaHref: "/shop",
+} as const
+
+export const checkoutPageHero = {
+  title: "Confirm & send on WhatsApp",
+  lead: "Add your details, then finish on WhatsApp with the farm desk. Nothing is charged here.",
 } as const
 
 export const shopProducts: readonly ShopProduct[] = [
@@ -272,47 +318,12 @@ export const shopProducts: readonly ShopProduct[] = [
   },
 ]
 
-export const storyPage = {
-  eyebrow: "Our story",
-  title: "From two pigs to a sustainable farm",
-  lead: "Strong Livestock is a growing pig business in Rugerero, Rwanda. We started in March 2024 with two pigs on land generously provided by our mother—and we are still learning, improving, and building every day.",
-  sections: [
-    {
-      id: "begin",
-      title: "How we began",
-      text: "What began as a small idea after finishing high school is growing into a business with a bigger purpose: to produce pigs, use our land better, and create more income opportunities.",
-      image: { src: images.pigletsYard, alt: "Early pig farming at Strong Livestock" },
-    },
-    {
-      id: "improve",
-      title: "How we are improving the farm",
-      text: "We are working to create a farm that is well managed, productive, and comfortable for our animals. We have invested in improving our pig pens and installing a reliable water system, reducing our dependence on buying and transporting water. We are also putting better farm practices in place, including biosecurity, good animal care, and stronger management of farm resources.",
-      image: { src: images.pigFacing, alt: "Improved pens and water systems" },
-    },
-    {
-      id: "beyond",
-      title: "Growing beyond pig farming",
-      text: "We are starting to implement regenerative agriculture on our five-hectare farm. Our plans include planting crops and trees such as bananas, passion fruit, tamarillo, and vegetables, while using properly composted pig manure to improve the soil. Pig farming and crop production should support each other: the pigs provide manure for the crops, and the land becomes more productive.",
-      image: { src: images.manureSustainability, alt: "Land for regenerative crops and livestock" },
-    },
-    {
-      id: "next",
-      title: "Our next steps",
-      text: "Continue improving pig housing, animal care, and farm biosecurity. Strengthen water, feeding, and farm-management systems. Keep records of production costs, sales, and profits. Grow crop production and compost pig manure well. Build relationships with reliable buyers, including local butcheries. In the future, share our experience and train other farmers in practical farming skills.",
-      image: { src: images.pigsPair, alt: "Daily farm work and planning ahead" },
-    },
-    {
-      id: "believe",
-      title: "What we believe",
-      text: "At Strong Livestock, we believe farming is not just about raising animals. It is about using our resources wisely, learning every day, and building a sustainable future—for our family, our land, and other farmers who want to grow with us.",
-      image: { src: images.pigCloseupTall, alt: "Healthy young stock for a sustainable future" },
-    },
-  ],
-} as const
-
 export const aboutPage = {
   eyebrow: "About us",
   heroTitle: "Strong Livestock",
+  /** Single block for page hero — keeps hero height tight */
+  heroLead:
+    "A growing pig farm in Rugerero, Rwanda. Since March 2024 we have improved housing and water and are building regenerative farming on five hectares.",
   heroParagraphs: [
     "We are a growing pig business based in Rugerero, Rwanda. We started in March 2024 with just two pigs on land generously provided by our mother.",
     "What began as a small idea after finishing high school is growing into a farm with a bigger purpose: to produce pigs, use our land better, and create more income opportunities.",
@@ -320,14 +331,40 @@ export const aboutPage = {
   ],
   heroImages: [
     {
-      src: images.pigProfileTall,
-      alt: "Daily care and housing at Strong Livestock in Rugerero",
+      src: images.aboutHeroTeam,
+      alt: "Strong Livestock team at daily care and housing in Rugerero",
     },
     {
       src: images.pigCloseupTall,
       alt: "Pigs raised on the farm in Rugerero",
     },
   ],
+  valuesSection: {
+    headingParts: [
+      { text: "Strong Livestock is built on a simple idea: ", emphasis: false },
+      { text: "better farm systems", emphasis: true },
+      { text: " should feel clear, ", emphasis: false },
+      { text: "not overwhelming.", emphasis: true },
+      { text: " We focus on how real days unfold in Rugerero.", emphasis: false },
+    ],
+    cards: [
+      {
+        id: "clarity",
+        title: "Clarity",
+        description: "Housing, water, and biosecurity are organized so buyers and visitors know what we stand behind.",
+      },
+      {
+        id: "adaptability",
+        title: "Adaptability",
+        description: "Herds, markets, and seasons change— we improve pens, records, and plans as we learn.",
+      },
+      {
+        id: "focus",
+        title: "Focus",
+        description: "Pigs, manure, and crops work as one system on five hectares, without wasted effort.",
+      },
+    ],
+  },
   stats: [
     { value: "2024", label: "Year we started with two pigs on family land" },
     { value: "5 ha", label: "Farm land for pigs, compost, and crops" },
@@ -369,11 +406,11 @@ export const aboutPage = {
 /** Featured products shown on the landing shop strip (same card UI as the full shop). */
 export const featuredShopProducts = shopProducts.slice(0, 3)
 
-export const catalog: readonly CatalogItem[] = shopProducts.map(({ id, name, detail, category }) => ({
-  id,
-  name,
-  detail,
-  href: `/shop/${category}`,
+export const catalog: readonly CatalogItem[] = shopProducts.map((product) => ({
+  id: product.id,
+  name: product.name,
+  detail: product.detail,
+  href: `/shop/${shopToolbarBucket(product)}`,
 }))
 
 export const interests = [
@@ -387,6 +424,8 @@ export const interests = [
 export const farmLife = {
   eyebrow: "From the farm blog",
   title: "Learning every day. Building a sustainable future.",
+  heroLead:
+    "Stories from Rugerero on how we care for pigs, improve the farm, and plan crops alongside livestock.",
   text: "At Strong Livestock, farming is not just about raising animals. It is about using our resources wisely, improving housing and water, and growing crops that work with our pigs.",
   posts: [
     {
@@ -428,6 +467,10 @@ export const farmLife = {
   ] satisfies readonly FarmBlogPost[],
 } as const
 
+export function getFarmStoryById(id: string): FarmBlogPost | undefined {
+  return farmLife.posts.find((post) => post.id === id)
+}
+
 export const contactCopy = {
   title: "Visit Strong Livestock",
   text: "Reach us in Rugerero about live pigs, manure, farm visits, or growing with us. We confirm availability and price by phone or WhatsApp.",
@@ -436,6 +479,8 @@ export const contactCopy = {
 export const consultationCopy = {
   eyebrow: "From $15 a week to $15 a month",
   title: "Request for availability",
+  heroLead:
+    "Hands-on days in Rugerero—pens, water, feeding, and records. Pick your stay; we confirm dates on WhatsApp.",
   text: "Hands-on days in Rugerero with our team—see how we house pigs, manage water and feed, and keep records. Pick your length of stay; we confirm dates and payment on WhatsApp.",
   includes: [
     "Pens, water, and biosecurity walkthrough",
@@ -460,9 +505,9 @@ export const searchEntries: readonly SearchEntry[] = [
     text: "Who we are, what we do, and how we are improving the farm",
   },
   {
-    href: "/story",
-    title: "Our story",
-    text: "From two pigs in March 2024 to regenerative plans on five hectares",
+    href: "/about",
+    title: "About us",
+    text: "Our farm in Rugerero—housing, water, and regenerative plans",
   },
   {
     href: "/#services",
@@ -475,19 +520,14 @@ export const searchEntries: readonly SearchEntry[] = [
     text: "Live pigs, piglets, manure, and farm visits",
   },
   {
-    href: "/shop/pigs",
-    title: "Shop · Raising & selling pigs",
-    text: "Live pigs, growers, and piglets",
+    href: "/shop/b2b",
+    title: "Shop · B2B live pigs",
+    text: "Live pigs for butcheries and traders (per kg)",
   },
   {
-    href: "/shop/manure",
-    title: "Shop · Manure & soil fertility",
-    text: "Pig manure and composted manure",
-  },
-  {
-    href: "/shop/regen",
-    title: "Shop · Regenerative farming",
-    text: "Farm visits and regenerative farm offerings",
+    href: "/shop/other-farm",
+    title: "Shop · Manure & farm products",
+    text: "Pig manure, farm visits, and more",
   },
   {
     href: "/checkout",
@@ -498,6 +538,11 @@ export const searchEntries: readonly SearchEntry[] = [
     href: "/farm-life",
     title: "Farm life",
     text: "Farm stories on starting, improving the farm, and regenerative plans",
+  },
+  {
+    href: "/consultation",
+    title: "Farm consultation",
+    text: "Book hands-on days on the farm in Rugerero — availability and pricing on WhatsApp",
   },
   {
     href: "#contact",

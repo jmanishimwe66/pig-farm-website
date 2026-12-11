@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { AboutAccordion } from "./components/AboutAccordion.tsx"
 import { AboutPage } from "./components/AboutPage.tsx"
 import { CartPage } from "./components/CartPage.tsx"
 import { CheckoutPage } from "./components/CheckoutPage.tsx"
-import { ContactSection } from "./components/ContactSection.tsx"
+import { ConsultationPage } from "./components/ConsultationPage.tsx"
 import { FarmLifePage } from "./components/FarmLifePage.tsx"
+import { FarmStoryPage } from "./components/FarmStoryPage.tsx"
 import { Header } from "./components/Header.tsx"
 import { HeroWithBookingBar } from "./components/HeroWithBookingBar.tsx"
 import { ImpactStrip } from "./components/ImpactStrip.tsx"
@@ -12,12 +12,13 @@ import { ProductsBlogContact } from "./components/ProductsBlogContact.tsx"
 import { ServicesOccasionsGrid } from "./components/ServicesOccasionsGrid.tsx"
 import { ShopSection } from "./components/ShopSection.tsx"
 import { SiteFooter } from "./components/SiteFooter.tsx"
-import { StoryPage } from "./components/StoryPage.tsx"
 import {
   goToContactSection,
   goToView,
   migrateLegacyHashRoute,
+  migrateDeprecatedShopPath,
   adminSectionFromPath,
+  farmStoryFromPath,
   shopCategoryFromPath,
   viewFromPath,
   type AppView,
@@ -48,13 +49,16 @@ function readStoredCart(): OrderLine[] {
 function syncRoute(
   setView: (view: AppView) => void,
   setShopCategory: (category: ShopCategoryParam) => void,
+  setFarmStoryId: (id: string | null) => void,
 ) {
   migrateLegacyHashRoute()
+  migrateDeprecatedShopPath()
   const path = window.location.pathname.replace(/\/+$/, "") || "/"
   if (path === "/contact") {
     window.history.replaceState(null, "", "/#contact")
     setView(viewFromPath())
     setShopCategory(shopCategoryFromPath())
+    setFarmStoryId(farmStoryFromPath())
     window.setTimeout(() => {
       document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
     }, 50)
@@ -62,6 +66,7 @@ function syncRoute(
   }
   setView(viewFromPath())
   setShopCategory(shopCategoryFromPath())
+  setFarmStoryId(farmStoryFromPath())
   const hash = window.location.hash
   if (hash === "#contact") {
     window.setTimeout(() => {
@@ -69,10 +74,10 @@ function syncRoute(
     }, 50)
     return
   }
-  if (viewFromPath() === "home" && hash === "#consultation") {
-    window.setTimeout(() => {
-      document.getElementById("consultation")?.scrollIntoView({ behavior: "smooth", block: "start" })
-    }, 50)
+  if (hash === "#consultation") {
+    window.history.replaceState(null, "", "/consultation")
+    setView("consultation")
+    window.scrollTo(0, 0)
     return
   }
   window.scrollTo(0, 0)
@@ -81,9 +86,14 @@ function syncRoute(
 export default function App() {
   const [view, setView] = useState<AppView>(() => {
     migrateLegacyHashRoute()
+    migrateDeprecatedShopPath()
     return viewFromPath()
   })
-  const [shopCategory, setShopCategory] = useState<ShopCategoryParam>(() => shopCategoryFromPath())
+  const [shopCategory, setShopCategory] = useState<ShopCategoryParam>(() => {
+    migrateDeprecatedShopPath()
+    return shopCategoryFromPath()
+  })
+  const [farmStoryId, setFarmStoryId] = useState<string | null>(() => farmStoryFromPath())
   const isAdminView = view === "admin"
   const [lines, setLines] = useState<OrderLine[]>(() => readStoredCart())
 
@@ -93,7 +103,7 @@ export default function App() {
 
   useEffect(() => {
     function onNavigate() {
-      syncRoute(setView, setShopCategory)
+      syncRoute(setView, setShopCategory, setFarmStoryId)
     }
     window.addEventListener("popstate", onNavigate)
     window.addEventListener("app:navigation", onNavigate)
@@ -154,8 +164,6 @@ export default function App() {
         {isAdminView ? null : (
           <Header
             onGetInTouch={openContactSection}
-            onOpenCart={openCart}
-            cartCount={lines.reduce((sum, line) => sum + line.qty, 0)}
             onGoHome={() => goToView("home")}
           />
         )}
@@ -165,23 +173,21 @@ export default function App() {
               <HeroWithBookingBar />
               <ImpactStrip />
               <ServicesOccasionsGrid onBrowseAll={openFullShop} />
-              <AboutAccordion />
-              <ProductsBlogContact onAdd={addItem} onOpenFullShop={openFullShop} onOpenCheckout={openCart} />
+              <ProductsBlogContact onAdd={addItem} onOpenFullShop={openFullShop} />
             </>
           ) : null}
 
           {view === "about" ? <AboutPage /> : null}
 
-          {view === "story" ? <StoryPage /> : null}
-
-          {view === "farm-life" ? <FarmLifePage /> : null}
+          {view === "farm-life" ? (
+            farmStoryId ? <FarmStoryPage storyId={farmStoryId} /> : <FarmLifePage />
+          ) : null}
 
           {view === "shop" ? (
-            <>
-              <ShopSection onAdd={addItem} variant="full" category={shopCategory} />
-              <ContactSection variant="section" onOpenCheckout={openCart} />
-            </>
+            <ShopSection onAdd={addItem} variant="full" category={shopCategory} />
           ) : null}
+
+          {view === "consultation" ? <ConsultationPage /> : null}
 
           {view === "cart" ? (
             <CartPage lines={lines} onChangeQty={changeQty} onCheckout={openCheckout} />
@@ -199,7 +205,6 @@ export default function App() {
           <SiteFooter
             onOpenShop={openFullShop}
             onOpenAbout={openAboutPage}
-            onOpenStory={() => goToView("story")}
             onOpenFarmLife={() => goToView("farm-life")}
           />
         )}

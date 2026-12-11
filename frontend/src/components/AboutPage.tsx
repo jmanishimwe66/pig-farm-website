@@ -1,53 +1,27 @@
 import ArrowRight from "lucide-react/icons/arrow-right"
+import { AboutValuesSection } from "./AboutValuesSection.tsx"
+import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { aboutPage, shopCategories } from "../data.ts"
 import { goToConsultationSection, goToView, navigateHref } from "../navigation.ts"
 import { primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
+const aboutSectionPhotoClass =
+  "h-[min(80dvh,480px)] w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-700 hover:scale-[1.03] sm:h-[min(75dvh,520px)] lg:h-[min(70dvh,480px)]"
+
 export function AboutPage() {
   return (
     <div id="about-page" className="bg-surface">
-      {/* Intro — title left, story copy right; twin photos below */}
-      <section className="flex w-full flex-col bg-canvas">
-        <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-7xl items-center px-4 py-16 sm:min-h-[calc(100dvh-5rem)] sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div className="grid w-full items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:gap-20 xl:gap-28">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-brand sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
-              {aboutPage.heroTitle}
-            </h1>
-            <div className="space-y-6 sm:space-y-8">
-              {aboutPage.heroParagraphs.map((paragraph) => (
-                <p
-                  key={paragraph}
-                  className="max-w-xl text-base leading-[1.75] text-brand sm:text-lg sm:leading-[1.8]"
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
+      <AgriTechHeroSection
+        title={aboutPage.heroTitle}
+        lead={aboutPage.heroLead}
+        imageSrc={aboutPage.heroImages[0]?.src}
+        imageAlt={aboutPage.heroImages[0]?.alt ?? "Strong Livestock farm"}
+        imageFit="cover"
+        imagePosition="top"
+        priority
+      />
 
-        <div className="mx-auto grid w-full max-w-7xl shrink-0 grid-cols-2 gap-0 px-4 pb-0 sm:px-6 lg:px-8">
-          {aboutPage.heroImages.map((image) => (
-            <figure key={image.src} className="h-[80vh] overflow-hidden">
-              <img src={image.src} alt={image.alt} className="h-full w-full object-cover" />
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="w-full bg-canvas">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <dl className="grid gap-6 border-t border-line/80 pt-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
-            {aboutPage.stats.map((stat) => (
-              <div key={stat.value} className="motion-safe:animate-[rise_0.5s_ease-out_both]">
-                <dt className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{stat.value}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-muted">{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <AboutValuesSection />
 
       {/* Expertise — text left, image right; tops aligned */}
       <section className="px-4 pt-10 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pt-14 lg:pb-24">
@@ -79,7 +53,7 @@ export function AboutPage() {
               src={aboutPage.expertise.image.src}
               alt={aboutPage.expertise.image.alt}
               loading="lazy"
-              className="aspect-[4/5] w-full object-cover motion-safe:transition-transform motion-safe:duration-700 hover:scale-[1.03] sm:aspect-[5/6]"
+              className={aboutSectionPhotoClass}
             />
           </figure>
         </div>
@@ -93,7 +67,7 @@ export function AboutPage() {
               src={aboutPage.offerings.image.src}
               alt={aboutPage.offerings.image.alt}
               loading="lazy"
-              className="aspect-[4/5] w-full object-cover motion-safe:transition-transform motion-safe:duration-700 hover:scale-[1.03] sm:aspect-[5/6]"
+              className={aboutSectionPhotoClass}
             />
           </figure>
           <div className="order-1 lg:order-2">

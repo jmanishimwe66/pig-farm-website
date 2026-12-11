@@ -1,23 +1,9 @@
-import { useEffect, useState } from "react"
 import { farmLife } from "../data.ts"
 import { goToView } from "../navigation.ts"
-import type { FarmBlogPost } from "../types.ts"
 import { secondaryButtonClass } from "../ui.ts"
 import { FarmStoryCards } from "./FarmStoryCards.tsx"
-import { FarmStoryDialog } from "./SiteDialogs.tsx"
 
 export function FarmLife() {
-  const [activePost, setActivePost] = useState<FarmBlogPost | null>(null)
-
-  useEffect(() => {
-    if (!activePost) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [activePost])
-
   return (
     <section
       id="farm-life"
@@ -38,11 +24,9 @@ export function FarmLife() {
         </div>
 
         <div className="mt-10 sm:mt-12 lg:mt-14">
-          <FarmStoryCards compact onReadMore={setActivePost} />
+          <FarmStoryCards />
         </div>
       </div>
-
-      <FarmStoryDialog open={activePost !== null} post={activePost} onClose={() => setActivePost(null)} />
     </section>
   )
 }

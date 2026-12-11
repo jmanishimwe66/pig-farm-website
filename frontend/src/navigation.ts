@@ -1,12 +1,37 @@
-export type AppView = "home" | "about" | "story" | "farm-life" | "shop" | "cart" | "checkout" | "admin"
+import { shopFilterFromPathSegment } from "./lib/shopFilters.ts"
+import type { ShopToolbarFilterId } from "./types.ts"
 
-export type ShopCategoryParam = "pigs" | "manure" | "regen" | null
+export type AppView =
+  | "home"
+  | "about"
+  | "farm-life"
+  | "shop"
+  | "cart"
+  | "checkout"
+  | "consultation"
+  | "admin"
+
+export type ShopCategoryParam = ShopToolbarFilterId | null
 
 export type AdminSection = "overview" | "products" | "orders" | "consultations"
 
 function normalizePath(pathname = window.location.pathname): string {
   const trimmed = pathname.replace(/\/+$/, "") || "/"
   return trimmed
+}
+
+/** Old shop URLs that should not exist as separate pages. */
+const DEPRECATED_PATH_REDIRECTS: Record<string, string> = {
+  "/shop/pigs": "/shop",
+  "/story": "/about",
+}
+
+export function migrateDeprecatedShopPath(pathname = window.location.pathname) {
+  const value = normalizePath(pathname)
+  const next = DEPRECATED_PATH_REDIRECTS[value]
+  if (next) {
+    window.history.replaceState(null, "", next)
+  }
 }
 
 /** Migrate old hash routes (#/farm-life) to real paths (/farm-life). */
@@ -20,17 +45,17 @@ export function migrateLegacyHashRoute() {
 export function viewFromPath(pathname = window.location.pathname): AppView {
   const value = normalizePath(pathname)
   if (value === "/about") return "about"
-  if (value === "/story") return "story"
-  if (value === "/farm-life") return "farm-life"
+  if (value === "/farm-life" || /^\/farm-life\/[^/]+$/.test(value)) return "farm-life"
   if (value === "/cart") return "cart"
   if (value === "/checkout") return "checkout"
+  if (value === "/consultation") return "consultation"
   if (value === "/admin" || value.startsWith("/admin/")) return "admin"
   if (value === "/contact") return "home"
   if (value === "/shop" || value.startsWith("/shop/")) return "shop"
   return "home"
 }
 
-/** Reserved for shop category filtering after design: /shop/pigs | /shop/manure | /shop/regen */
+/** /shop/piglet | /shop/b2b | /shop/breeding-household | /shop/other-farm (+ legacy segments) */
 export function adminSectionFromPath(pathname = window.location.pathname): AdminSection {
   const value = normalizePath(pathname)
   if (value === "/admin/products") return "products"
@@ -57,19 +82,40 @@ export function goToAdminSection(section: AdminSection) {
   window.dispatchEvent(new Event("app:navigation"))
 }
 
+export function farmStoryFromPath(pathname = window.location.pathname): string | null {
+  const value = normalizePath(pathname)
+  const match = value.match(/^\/farm-life\/([^/]+)$/)
+  return match ? match[1] : null
+}
+
+export function pathForFarmStory(storyId: string): string {
+  return `/farm-life/${storyId}`
+}
+
+export function goToFarmStory(storyId: string) {
+  const path = pathForFarmStory(storyId)
+  if (normalizePath(window.location.pathname) === normalizePath(path)) {
+    window.scrollTo(0, 0)
+    window.dispatchEvent(new Event("app:navigation"))
+    return
+  }
+  navigateHref(path)
+}
+
 export function shopCategoryFromPath(pathname = window.location.pathname): ShopCategoryParam {
   const value = normalizePath(pathname)
-  const match = value.match(/^\/shop\/(pigs|manure|regen)$/)
-  return match ? (match[1] as ShopCategoryParam) : null
+  const match = value.match(/^\/shop\/([^/]+)$/)
+  if (!match) return null
+  return shopFilterFromPathSegment(match[1])
 }
 
 export function pathForView(view: AppView, shopCategory?: ShopCategoryParam): string {
   if (view === "about") return "/about"
-  if (view === "story") return "/story"
   if (view === "farm-life") return "/farm-life"
   if (view === "shop") return shopCategory ? `/shop/${shopCategory}` : "/shop"
   if (view === "cart") return "/cart"
   if (view === "checkout") return "/checkout"
+  if (view === "consultation") return "/consultation"
   if (view === "admin") return "/admin"
   return "/"
 }
@@ -85,18 +131,9 @@ export function goToContactSection() {
   }, 0)
 }
 
-/** Scroll to farm consultation booking strip on the home page. */
+/** Farm consultation booking page (`/consultation`). */
 export function goToConsultationSection() {
-  const onHome = viewFromPath() === "home"
-  if (!onHome) {
-    goToView("home")
-  }
-  window.setTimeout(() => {
-    document.getElementById("consultation")?.scrollIntoView({ behavior: "smooth", block: "start" })
-    if (normalizePath(window.location.pathname) !== "/" || window.location.hash !== "#consultation") {
-      window.history.replaceState(null, "", "/#consultation")
-    }
-  }, onHome ? 0 : 100)
+  goToView("consultation")
 }
 
 export function goToView(view: AppView, shopCategory?: ShopCategoryParam) {
@@ -114,7 +151,11 @@ export function goToView(view: AppView, shopCategory?: ShopCategoryParam) {
 export function isAppRoute(href: string): boolean {
   if (href.startsWith("#/")) return true
   if (!href.startsWith("/")) return false
-  return href === "/" || /^\/(about|story|farm-life|shop|cart|checkout|admin|contact)(\/|$)/.test(href)
+  return (
+    href === "/" ||
+    /^\/(about|farm-life|shop|cart|checkout|consultation|admin|contact)(\/|$)/.test(href) ||
+    /^\/farm-life\/[^/]+$/.test(href)
+  )
 }
 
 /** @deprecated use isAppRoute */

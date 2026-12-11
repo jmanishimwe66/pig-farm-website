@@ -6,6 +6,7 @@ import {
   mapDbProduct,
   normalizeProductInput,
   productInputToDbRow,
+  recentProductsFromCatalog,
   slugifyProductId,
   upsertProduct,
 } from "./shopApi.ts"
@@ -97,6 +98,19 @@ describe("product helpers", () => {
     expect(mapped.saleType).toBe("per_kg")
     expect(mapped.isFeatured).toBe(true)
     expect(mapped.image.length).toBeGreaterThan(0)
+  })
+
+  it("recentProductsFromCatalog picks newest by createdAt", () => {
+    const list = recentProductsFromCatalog(
+      [
+        { id: "a", createdAt: "2024-01-01T00:00:00Z", name: "", detail: "", image: "", alt: "", category: "pigs", saleType: "fixed", pricingMode: "fixed", priceRwf: 1, reviews: 0 },
+        { id: "b", createdAt: "2025-06-01T00:00:00Z", name: "", detail: "", image: "", alt: "", category: "pigs", saleType: "fixed", pricingMode: "fixed", priceRwf: 1, reviews: 0 },
+        { id: "c", createdAt: "2025-01-01T00:00:00Z", name: "", detail: "", image: "", alt: "", category: "pigs", saleType: "fixed", pricingMode: "fixed", priceRwf: 1, reviews: 0 },
+        { id: "d", createdAt: "2023-01-01T00:00:00Z", name: "", detail: "", image: "", alt: "", category: "pigs", saleType: "fixed", pricingMode: "fixed", priceRwf: 1, reviews: 0 },
+      ],
+      3,
+    )
+    expect(list.map((p) => p.id)).toEqual(["b", "c", "a"])
   })
 })
 

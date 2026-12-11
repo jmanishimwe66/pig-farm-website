@@ -10,6 +10,8 @@ import farm08 from "./images/farm-08.jpg"
 import farm09 from "./images/farm-09.jpg"
 import farm10 from "./images/farm-10.jpg"
 import farm11 from "./images/farm-11.jpg"
+import aboutHeroTeam from "./images/about-hero-team.png"
+import shopHeroPigs from "./images/shop-hero-pigs.png"
 import serviceOrganicManure from "./images/service-organic-manure.jpeg"
 import heroVideo from "./video/hero video.webm"
 
@@ -43,6 +45,8 @@ export const images = {
 
   pigCloseupTall: farm11,
   pigProfileTall: farm11,
+  aboutHeroTeam,
+  shopHeroPigs,
 
   unsplashWhatWeDo: farm05,
 } as const

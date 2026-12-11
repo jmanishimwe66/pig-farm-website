@@ -9,12 +9,15 @@ export type CatalogItem = {
   id: string
   name: string
   detail: string
-  /** Shop path for this product's category, e.g. /shop/pigs */
+  /** Shop path for this product's filter, e.g. /shop/b2b */
   href?: string
 }
 
 /** Shop categories map 1:1 to the three services cards; all open the same shop filtered by category (filter UI later). */
 export type ShopCategoryId = "pigs" | "manure" | "regen"
+
+/** Shop URL segments (toolbar); pig products split by sale_type, rest → other farm. */
+export type ShopToolbarFilterId = "piglet" | "b2b" | "breeding-household" | "other-farm"
 
 export type ShopCategory = {
   id: ShopCategoryId
@@ -58,6 +61,8 @@ export type ShopProduct = {
   reviews: number
   /** From CMS when Supabase catalog is enabled. */
   isFeatured?: boolean
+  /** ISO timestamp from Supabase `created_at` (for “recent on home”). */
+  createdAt?: string
 }
 
 export type SearchEntry = {

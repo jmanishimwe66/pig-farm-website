@@ -1,24 +1,15 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { heroCopy } from "../data.ts"
 import { goToView } from "../navigation.ts"
 import { primaryButtonClass } from "../ui.ts"
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
 export function HeroWithBookingBar() {
-  const [videoSrc, setVideoSrc] = useState<string | null>(null)
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduceMotion) return
-
-    const start = () => setVideoSrc(heroCopy.video)
-
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(start, { timeout: 2000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const t = window.setTimeout(start, 400)
-    return () => window.clearTimeout(t)
-  }, [])
+  const useVideo = !prefersReducedMotion()
+  const [videoReady, setVideoReady] = useState(false)
 
   function openServices() {
     goToView("home")
@@ -31,30 +22,30 @@ export function HeroWithBookingBar() {
     <section id="home" className="relative scroll-mt-0">
       <h1 className="sr-only">{heroCopy.title}</h1>
       <div className="relative min-h-[calc(100dvh-4.5rem)] overflow-hidden bg-[#141412] sm:min-h-[calc(100dvh-5rem)]">
-        <img
-          src={heroCopy.poster}
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          decoding="async"
-          className={`absolute inset-0 h-full w-full max-w-none object-cover transition-opacity duration-700 ${
-            videoSrc ? "opacity-0" : "opacity-100"
-          }`}
-        />
-        {videoSrc ? (
+        {useVideo ? (
           <video
-            className="absolute inset-0 h-full w-full max-w-none object-cover"
+            className={`absolute inset-0 h-full w-full max-w-none object-cover transition-opacity duration-500 ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
+            src={heroCopy.video}
             autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
-            poster={heroCopy.poster}
+            preload="auto"
             aria-label={heroCopy.videoLabel}
-          >
-            <source src={videoSrc} type="video/webm" />
-          </video>
-        ) : null}
+            onCanPlay={() => setVideoReady(true)}
+          />
+        ) : (
+          <img
+            src={heroCopy.poster}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full max-w-none object-cover"
+          />
+        )}
         <div
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,18,0.35)_0%,rgba(20,20,18,0.55)_45%,rgba(20,20,18,0.82)_100%)]"
           aria-hidden="true"

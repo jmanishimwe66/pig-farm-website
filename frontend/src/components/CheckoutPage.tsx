@@ -4,7 +4,9 @@ import Phone from "lucide-react/icons/phone"
 import { isSupabaseConfigured } from "../lib/supabase.ts"
 import { placeOrder } from "../lib/shopApi.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
-import { interests } from "../data.ts"
+import { checkoutPageHero, interests } from "../data.ts"
+import { images } from "../assets/images.ts"
+import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import type { OrderLine, RequestDraft } from "../types.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
@@ -96,19 +98,17 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
   }
 
   return (
-    <section id="checkout-page" className="bg-canvas px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <div id="checkout-page" className="bg-canvas">
+      <AgriTechHeroSection
+        title={checkoutPageHero.title}
+        lead={checkoutPageHero.lead}
+        imageSrc={images.pigFacing}
+        imageAlt="Checkout with Strong Livestock"
+      />
+      <section className="px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
         <div>
-          <p className="font-display text-xs font-semibold tracking-[0.2em] text-ochre-deep uppercase">Checkout</p>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl">
-            Confirm &amp; send on WhatsApp
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            Review your list, add your details, then open WhatsApp to finish with the farm desk. Weight and price are
-            confirmed on that chat or call—nothing is charged on this page.
-          </p>
-
-          <div className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-sm font-bold tracking-wide text-ink uppercase">Your order list</h2>
               <button type="button" onClick={onEditCart} className="text-xs font-bold tracking-wide text-brand uppercase">
@@ -268,6 +268,7 @@ export function CheckoutPage({ lines, onEditCart }: CheckoutPageProps) {
           )}
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   )
 }

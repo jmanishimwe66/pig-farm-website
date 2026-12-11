@@ -18,13 +18,13 @@ import { whatsappUrl } from "../lib/shopSettings.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
 type ContactSectionProps = {
-  variant?: "section" | "page"
+  variant?: "consultation" | "page"
   onOpenCheckout?: () => void
 }
 
-export function ContactSection({ variant = "section", onOpenCheckout }: ContactSectionProps) {
+export function ContactSection({ variant = "page", onOpenCheckout }: ContactSectionProps) {
   const { settings } = useShopSettings()
-  const isConsultation = variant === "section"
+  const isConsultation = variant === "consultation"
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [interest, setInterest] = useState("")
@@ -97,7 +97,7 @@ export function ContactSection({ variant = "section", onOpenCheckout }: ContactS
     return (
       <section
         id="consultation"
-        className="scroll-mt-24 flex min-h-0 flex-col border-b border-white/10 bg-brand-deep px-4 py-5 text-white sm:px-6 sm:py-6 lg:px-8 lg:py-8"
+        className="scroll-mt-24 flex min-h-0 flex-col bg-brand-deep px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-8 lg:py-14"
       >
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12">
           <div className="flex flex-col justify-start pt-1 lg:max-w-lg lg:pt-0">

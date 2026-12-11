@@ -7,20 +7,22 @@ type BrandLogoProps = {
 }
 
 const LOGO_SRC = "/logo.png"
+/** Stamp asset was black-on-black; header uses main logo for contrast. */
+const LOGO_MARK_SRC = "/logo.png"
 
 export function BrandLogo({ variant = "full", onDark = false, className = "" }: BrandLogoProps) {
-  const sizeClass =
-    variant === "mark" ? "h-10 w-10 object-contain" : "h-12 w-auto max-w-[11.5rem] object-contain sm:h-14 sm:max-w-[13rem]"
-  const surfaceClass = onDark ? "rounded-full bg-white p-1 shadow-sm" : ""
+  const isMark = variant === "mark"
+  const defaultSize = isMark ? "h-10 w-auto max-w-[2.75rem]" : "h-12 w-auto max-w-[11.5rem] sm:h-14 sm:max-w-[13rem]"
+  const surfaceClass = onDark ? "rounded-full bg-white p-1 shadow-md ring-2 ring-white/90" : ""
 
   return (
     <img
-      src={LOGO_SRC}
+      src={isMark ? LOGO_MARK_SRC : LOGO_SRC}
       alt="Strong Livestock"
       width={variant === "mark" ? 40 : 160}
       height={variant === "mark" ? 40 : 56}
       decoding="async"
-      className={`${sizeClass} ${surfaceClass} ${className}`}
+      className={`object-contain ${surfaceClass} ${className || defaultSize}`}
     />
   )
 }

@@ -10,7 +10,7 @@ import { catalog, interests, searchEntries } from "../data.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { navigateHref } from "../navigation.ts"
-import type { FarmBlogPost, OrderLine, RequestDraft } from "../types.ts"
+import type { OrderLine, RequestDraft } from "../types.ts"
 import { fieldClass, primaryButtonClass } from "../ui.ts"
 import { BrandLogo } from "./BrandLogo.tsx"
 
@@ -525,36 +525,3 @@ export function OrderDialog({
   )
 }
 
-export function FarmStoryDialog({
-  open,
-  post,
-  onClose,
-}: {
-  open: boolean
-  post: FarmBlogPost | null
-  onClose: () => void
-}) {
-  if (!post) return null
-
-  return (
-    <Panel open={open} onClose={onClose} title={post.title} titleId="farm-story-title" placement="center" size="lg">
-      <div className="overflow-y-auto overscroll-contain px-5 py-4 sm:px-6" data-autofocus tabIndex={-1}>
-        <p className="font-display text-[11px] font-semibold tracking-[0.18em] text-ochre uppercase">Farm story</p>
-        <p className="mt-2 text-sm font-medium text-muted">{post.excerpt}</p>
-        <img
-          src={post.cover.src}
-          alt={post.cover.alt}
-          className="mt-5 aspect-[4/5] w-full object-cover sm:aspect-[16/10] sm:rounded-2xl"
-        />
-        <p className="mt-5 text-sm leading-relaxed text-ink/85 sm:text-[15px] sm:leading-relaxed">{post.body}</p>
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-          {post.gallery.map((image) => (
-            <div key={image.src} className="overflow-hidden sm:rounded-2xl">
-              <img src={image.src} alt={image.alt} loading="lazy" className="aspect-square w-full object-cover" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </Panel>
-  )
-}

@@ -1,4 +1,7 @@
-import { shopCategories, shopIntro } from "../data.ts"
+import { useMemo } from "react"
+import { shopIntro, shopToolbarFilters } from "../data.ts"
+import { navigateHref, type ShopCategoryParam } from "../navigation.ts"
+import { productMatchesShopRoute } from "../lib/shopFilters.ts"
 import { useShopCatalog } from "../context/ShopCatalogContext.tsx"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
 import {
@@ -9,17 +12,65 @@ import {
   usesCartCheckout,
 } from "../lib/productPricing.ts"
 import { whatsappUrl } from "../lib/shopSettings.ts"
-import type { CatalogItem, ShopCategoryId, ShopProduct } from "../types.ts"
+import type { CatalogItem, ShopProduct } from "../types.ts"
 import { secondaryButtonClass } from "../ui.ts"
+import { images } from "../assets/images.ts"
+import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { EcommerceProductCard } from "./EcommerceProductCard.tsx"
+
+function ShopCatalogToolbar({
+  activeCategory,
+  categories,
+}: {
+  activeCategory: ShopCategoryParam
+  categories: readonly (typeof shopToolbarFilters)[number][]
+}) {
+  return (
+    <div className="mx-auto mb-10 max-w-7xl sm:mb-12">
+      <div>
+        <p className="font-display text-[11px] font-semibold tracking-[0.14em] text-ochre uppercase">Category</p>
+        <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Product categories">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === null}
+            onClick={() => navigateHref("/shop")}
+            className={`rounded-full px-4 py-2 font-display text-[11px] font-semibold tracking-[0.1em] uppercase transition ${
+              activeCategory === null ? "bg-brand text-white" : "bg-cream text-ink hover:bg-accent-soft"
+            }`}
+          >
+            All
+          </button>
+          {categories.map((entry) => {
+            const selected = activeCategory === entry.id
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => navigateHref(entry.href)}
+                className={`rounded-full px-4 py-2 font-display text-[11px] font-semibold tracking-[0.1em] uppercase transition ${
+                  selected ? "bg-brand text-white" : "bg-cream text-ink hover:bg-accent-soft"
+                }`}
+              >
+                {entry.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 type ShopSectionProps = {
   onAdd: (item: CatalogItem, qty?: number) => void
-  /** Landing shows 3 featured products; full shop shows the complete catalog. */
+  /** Landing shows 3 most recently added products; full shop shows the complete catalog. */
   variant?: "landing" | "full"
   onOpenFullShop?: () => void
-  /** Category from /shop/:id — filtering UI comes after design; all products still shown. */
-  category?: ShopCategoryId | null
+  /** Category from /shop or /shop/:id — toolbar filters catalog from Supabase. */
+  category?: ShopCategoryParam
 }
 
 function ProductCard({
@@ -76,42 +127,43 @@ function ProductCard({
 }
 
 export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, category = null }: ShopSectionProps) {
-  const { products: catalog, featuredProducts, loading } = useShopCatalog()
-  const catalogFiltered = category ? catalog.filter((product) => product.category === category) : catalog
-  const products = variant === "full" ? catalogFiltered : featuredProducts
+  const { products: catalog, recentProducts, loading } = useShopCatalog()
   const isFull = variant === "full"
-  const activeCategory = shopCategories.find((entry) => entry.id === category) ?? null
+
+  const categoriesWithProducts = useMemo(() => {
+    return shopToolbarFilters.filter((entry) => catalog.some((product) => productMatchesShopRoute(product, entry.id)))
+  }, [catalog])
+
+  const catalogFiltered = useMemo(() => {
+    if (!category) return catalog
+    return catalog.filter((product) => productMatchesShopRoute(product, category))
+  }, [catalog, category])
+
+  const products = isFull ? catalogFiltered : recentProducts
+  const activeCategory = category ? (shopToolbarFilters.find((entry) => entry.id === category) ?? null) : null
   const heroTitle = activeCategory?.label ?? shopIntro.pageTitle
-  const heroParagraphs = activeCategory
-    ? [activeCategory.description, ...shopIntro.pageParagraphs]
-    : shopIntro.pageParagraphs
 
   if (isFull) {
+    const shopLead = activeCategory?.description ?? shopIntro.pageLead
+
     return (
       <div id="shop-page" className="bg-canvas">
-        <section className="w-full">
-          <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-7xl items-center px-4 py-16 sm:min-h-[calc(100dvh-5rem)] sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-            <div className="grid w-full items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:gap-20 xl:gap-28">
-              <h1 className="font-display text-4xl font-bold tracking-tight text-brand sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
-                {heroTitle}
-              </h1>
-              <div className="mt-10 space-y-6 sm:mt-14 sm:space-y-8 lg:mt-20">
-                {heroParagraphs.map((paragraph) => (
-                  <p
-                    key={paragraph}
-                    className="max-w-xl text-base leading-[1.75] text-brand sm:text-lg sm:leading-[1.8]"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        <AgriTechHeroSection
+          title={heroTitle}
+          lead={shopLead}
+          ctaLabel={shopIntro.ctaLabel}
+          ctaHref="#shop-products"
+          imageSrc={images.shopHeroPigs}
+          imageAlt="Pigs in the pen at Strong Livestock, Rugerero"
+          priority
+        />
 
-        <section className="border-t border-line px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <section id="shop-products" className="border-t border-line px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          <ShopCatalogToolbar activeCategory={category} categories={categoriesWithProducts} />
           {loading ? (
             <p className="mx-auto max-w-7xl text-sm text-muted">Loading products…</p>
+          ) : products.length === 0 ? (
+            <p className="mx-auto max-w-7xl text-sm text-muted">No products in this category yet.</p>
           ) : (
             <div className="mx-auto grid max-w-7xl justify-items-center gap-8 sm:grid-cols-2 sm:justify-items-stretch lg:grid-cols-3">
               {products.map((product) => (
@@ -135,11 +187,15 @@ export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, catego
             {shopIntro.ctaLabel}
           </button>
         </header>
-        <div className="mt-10 grid justify-items-center gap-6 sm:mt-12 sm:grid-cols-2 sm:justify-items-stretch sm:gap-8 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} onAdd={onAdd} />
-          ))}
-        </div>
+        {loading ? (
+          <p className="mt-10 text-sm text-muted sm:mt-12">Loading products…</p>
+        ) : (
+          <div className="mt-10 grid justify-items-center gap-6 sm:mt-12 sm:grid-cols-2 sm:justify-items-stretch sm:gap-8 lg:grid-cols-3">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} onAdd={onAdd} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

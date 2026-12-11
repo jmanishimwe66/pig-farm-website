@@ -5,7 +5,9 @@ import ShieldCheck from "lucide-react/icons/shield-check"
 import Trash2 from "lucide-react/icons/trash-2"
 import { useShopCatalog } from "../context/ShopCatalogContext.tsx"
 import { productById } from "../lib/shopApi.ts"
-import { FARM_NAME } from "../data.ts"
+import { cartPageHero, FARM_NAME } from "../data.ts"
+import { images } from "../assets/images.ts"
+import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { goToContactSection, goToView } from "../navigation.ts"
 import type { OrderLine } from "../types.ts"
 import { primaryButtonClass, secondaryButtonClass } from "../ui.ts"
@@ -43,17 +45,17 @@ export function CartPage({ lines, onChangeQty, onCheckout }: CartPageProps) {
   const grandTotal = subTotal
 
   return (
-    <section id="cart-page" className="bg-canvas px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <div id="cart-page" className="bg-canvas">
+      <AgriTechHeroSection
+        title={cartPageHero.title}
+        lead={cartPageHero.lead}
+        ctaLabel={lines.length === 0 ? cartPageHero.ctaLabel : undefined}
+        ctaHref={cartPageHero.ctaHref}
+        imageSrc={images.pigsPair}
+        imageAlt="Order from Strong Livestock"
+      />
+      <section className="px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 sm:mb-10">
-          <p className="font-display text-[11px] font-semibold tracking-[0.2em] text-ochre-deep uppercase">
-            Your order
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl">
-            Shopping cart
-          </h1>
-        </header>
-
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,0.9fr)] lg:gap-8 xl:gap-10">
           {/* Cart table */}
           <div className="overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-sm">
@@ -230,6 +232,7 @@ export function CartPage({ lines, onChangeQty, onCheckout }: CartPageProps) {
           </button>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   )
 }

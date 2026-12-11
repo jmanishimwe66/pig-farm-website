@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
-import { fetchActiveProducts } from "../lib/shopApi.ts"
+import { fetchActiveProducts, recentProductsFromCatalog } from "../lib/shopApi.ts"
 import { isSupabaseConfigured } from "../lib/supabase.ts"
 import type { ShopProduct } from "../types.ts"
 
@@ -8,7 +8,8 @@ type ShopCatalogContextValue = {
   loading: boolean
   source: "supabase" | "static"
   refresh: () => Promise<void>
-  featuredProducts: ShopProduct[]
+  /** Three most recently added products (home shop section). */
+  recentProducts: ShopProduct[]
   productMap: Map<string, ShopProduct>
 }
 
@@ -36,9 +37,8 @@ export function ShopCatalogProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ShopCatalogContextValue>(() => {
     const productMap = new Map(products.map((product) => [product.id, product]))
-    const flagged = products.filter((product) => product.isFeatured)
-    const featured = flagged.length > 0 ? flagged.slice(0, 6) : products.slice(0, 3)
-    return { products, loading, source, refresh, featuredProducts: featured, productMap }
+    const recentProducts = recentProductsFromCatalog(products, 3)
+    return { products, loading, source, refresh, recentProducts, productMap }
   }, [products, loading, source, refresh])
 
   return <ShopCatalogContext.Provider value={value}>{children}</ShopCatalogContext.Provider>

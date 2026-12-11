@@ -20,6 +20,7 @@ export type DbProductRow = {
   is_active: boolean
   is_featured: boolean
   sort_order: number
+  created_at?: string
 }
 
 export type DbOrderRow = {
@@ -100,7 +101,19 @@ export function mapDbProduct(row: DbProductRow): ShopProduct {
     minKg: row.min_kg ?? undefined,
     reviews: row.reviews,
     isFeatured: row.is_featured,
+    createdAt: row.created_at,
   }
+}
+
+/** Latest additions for the home shop teaser (max `limit`, default 3). */
+export function recentProductsFromCatalog(products: readonly ShopProduct[], limit = 3): ShopProduct[] {
+  const dated = products.filter((product) => product.createdAt)
+  if (dated.length > 0) {
+    return [...products]
+      .sort((a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""))
+      .slice(0, limit)
+  }
+  return [...products].slice(-limit).reverse()
 }
 
 export async function fetchActiveProducts(): Promise<ShopProduct[]> {
