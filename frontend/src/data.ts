@@ -477,16 +477,36 @@ export const contactCopy = {
 } as const
 
 export const consultationCopy = {
-  eyebrow: "From $15 a week to $15 a month",
-  title: "Request for availability",
+  pageTitle: "Book a farm consultation",
   heroLead:
-    "Hands-on days in Rugerero—pens, water, feeding, and records. Pick your stay; we confirm dates on WhatsApp.",
-  text: "Hands-on days in Rugerero with our team—see how we house pigs, manage water and feed, and keep records. Pick your length of stay; we confirm dates and payment on WhatsApp.",
-  includes: [
-    "Pens, water, and biosecurity walkthrough",
-    "Feeding programs and daily routines",
-    "Records, costs, and scaling your herd",
+    "Spend hands-on days in Rugerero with our team—walk pens, water systems, feeding, and the records we use to run the farm.",
+  introHeading: "Learn on a working farm—not from a slideshow",
+  introText:
+    "Whether you are starting with a few pigs or planning commercial scale, we host focused days on site. You see daily routines, ask questions in context, and leave with practical next steps for your own setup.",
+  focusAreas: [
+    {
+      id: "housing",
+      title: "Housing & biosecurity",
+      description: "Pen layout, airflow, drainage, and safe movement between groups as the herd grows.",
+    },
+    {
+      id: "water-feed",
+      title: "Water & feeding",
+      description: "Reliable drinkers, feeding programs, and routines that keep stock calm and growing.",
+    },
+    {
+      id: "records",
+      title: "Records & scaling",
+      description: "Costs, sales, and simple records so you can decide when and how to expand.",
+    },
   ],
+  bookingHeading: "Reserve your dates",
+  bookingAside:
+    "After you submit, WhatsApp opens with your request. We confirm availability, start date, and payment directly with you—usually within one business day.",
+  formTitle: "Your booking request",
+  formLead: "All fields except start date are required to open WhatsApp.",
+  formFootnote: "No payment on this site. Estimated total is USD per farm day; final price confirmed on WhatsApp.",
+  submitLabel: "Send & open WhatsApp",
   ratePerDayUsd: 15,
   minDays: 1,
   maxDays: 14,

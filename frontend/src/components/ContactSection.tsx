@@ -1,262 +1,37 @@
 import { useState, type FormEvent } from "react"
 import MessageCircle from "lucide-react/icons/message-circle"
-import Minus from "lucide-react/icons/minus"
 import Phone from "lucide-react/icons/phone"
-import Plus from "lucide-react/icons/plus"
-import {
-  consultationCopy,
-  contactCopy,
-  FARM_EMAIL,
-  FARM_HOURS,
-  FARM_LOCATION,
-  interests,
-} from "../data.ts"
+import { contactCopy, FARM_EMAIL, FARM_HOURS, FARM_LOCATION, interests } from "../data.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
-import { submitConsultationBooking } from "../lib/consultationApi.ts"
-import { isSupabaseConfigured } from "../lib/supabase.ts"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
 type ContactSectionProps = {
-  variant?: "consultation" | "page"
   onOpenCheckout?: () => void
 }
 
-export function ContactSection({ variant = "page", onOpenCheckout }: ContactSectionProps) {
+export function ContactSection({ onOpenCheckout }: ContactSectionProps) {
   const { settings } = useShopSettings()
-  const isConsultation = variant === "consultation"
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [interest, setInterest] = useState("")
-  const [consultationDays, setConsultationDays] = useState<number>(consultationCopy.minDays)
-  const [preferredStart, setPreferredStart] = useState("")
   const [notes, setNotes] = useState("")
   const [sent, setSent] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const estimatedTotal = consultationDays * consultationCopy.ratePerDayUsd
-
-  function setDays(next: number) {
-    const clamped = Math.min(consultationCopy.maxDays, Math.max(consultationCopy.minDays, next))
-    setConsultationDays(clamped)
-  }
-
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault()
-    if (name.trim().length < 2 || phone.trim().length < 3) return
-    if (!isConsultation && !interest) return
+    if (name.trim().length < 2 || phone.trim().length < 3 || !interest) return
 
-    setSubmitError(null)
-    setSubmitting(true)
-
-    let bookingRef: string | null = null
-
-    if (isConsultation && isSupabaseConfigured()) {
-      try {
-        bookingRef = await submitConsultationBooking({
-          customerName: name.trim(),
-          customerPhone: phone.trim(),
-          consultationDays,
-          ratePerDayUsd: consultationCopy.ratePerDayUsd,
-          preferredStart: preferredStart.trim(),
-          notes: notes.trim(),
-        })
-      } catch (error) {
-        setSubmitError(error instanceof Error ? error.message : "Could not save booking")
-        setSubmitting(false)
-        return
-      }
-    }
-
-    const message = isConsultation
-      ? [
-          "Hello Strong Livestock — consultation booking request.",
-          bookingRef ? `Booking ref: ${bookingRef}` : "",
-          `Name: ${name.trim()}`,
-          `Phone: ${phone.trim()}`,
-          `Consultation period: ${consultationDays} day${consultationDays === 1 ? "" : "s"} ($${consultationCopy.ratePerDayUsd}/day)`,
-          `Estimated total: $${estimatedTotal}`,
-          preferredStart.trim() ? `Preferred start: ${preferredStart.trim()}` : "",
-          notes.trim() ? `Topics / notes: ${notes.trim()}` : "",
-        ]
-      : [
-          "Hello Strong Livestock — contact request.",
-          `Name: ${name.trim()}`,
-          `Phone: ${phone.trim()}`,
-          `Interest: ${interest}`,
-          notes.trim() ? `Notes: ${notes.trim()}` : "",
-        ]
+    const message = [
+      "Hello Strong Livestock — contact request.",
+      `Name: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+      `Interest: ${interest}`,
+      notes.trim() ? `Notes: ${notes.trim()}` : "",
+    ]
 
     window.open(whatsappUrl(settings, message.filter(Boolean).join("\n")), "_blank", "noopener,noreferrer")
     setSent(true)
-    setSubmitting(false)
-  }
-
-  if (isConsultation) {
-    return (
-      <section
-        id="consultation"
-        className="scroll-mt-24 flex min-h-0 flex-col bg-brand-deep px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-8 lg:py-14"
-      >
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12">
-          <div className="flex flex-col justify-start pt-1 lg:max-w-lg lg:pt-0">
-            <p className="font-display text-[10px] font-semibold tracking-[0.14em] text-ochre uppercase sm:text-[11px] sm:tracking-[0.16em]">
-              {consultationCopy.eyebrow}
-            </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-wide text-white uppercase sm:mt-2 sm:text-3xl lg:text-4xl lg:leading-tight">
-              {consultationCopy.title}
-            </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">{consultationCopy.text}</p>
-            <p className="mt-4 font-display text-sm font-semibold tracking-[0.12em] text-ochre uppercase">
-              ${consultationCopy.ratePerDayUsd} per farm day
-            </p>
-            <p className="mt-3 text-sm text-white/75">
-              <span className="text-white">{FARM_LOCATION}</span>
-              <span className="mx-2 text-white/35">·</span>
-              {FARM_HOURS}
-            </p>
-          </div>
-
-          <form
-            onSubmit={submit}
-            className="flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-5 shadow-[0_16px_40px_rgba(23,61,43,0.07)] sm:p-6"
-          >
-              <ol className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
-                <li className="text-brand">1 · Days</li>
-                <li>2 · Details</li>
-                <li>3 · WhatsApp</li>
-              </ol>
-
-              <div className="mt-4">
-                <p className="text-xs font-semibold text-ink">How many days on the farm?</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {consultationCopy.dayPresets.map((preset) => {
-                    const active = consultationDays === preset
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setDays(preset)}
-                        className={`rounded-full px-3 py-1.5 font-display text-[10px] font-semibold tracking-[0.1em] uppercase transition ${
-                          active
-                            ? "bg-brand text-white shadow-sm"
-                            : "border border-line bg-cream text-ink hover:border-brand/40"
-                        }`}
-                      >
-                        {preset} day{preset === 1 ? "" : "s"}
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <div className="mt-2 flex max-w-sm items-center gap-2 rounded-lg border border-line bg-cream/60 px-2 py-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setDays(consultationDays - 1)}
-                    disabled={consultationDays <= consultationCopy.minDays}
-                    className="grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Fewer days"
-                  >
-                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <div className="min-w-[6.5rem] flex-1 text-center">
-                    <p className="font-display text-sm font-bold tracking-wide text-brand">
-                      {consultationDays} day{consultationDays === 1 ? "" : "s"} / ${estimatedTotal}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDays(consultationDays + 1)}
-                    disabled={consultationDays >= consultationCopy.maxDays}
-                    className="grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="More days"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="consultation-name" className="mb-1 block text-xs font-semibold text-ink">
-                    Full name
-                  </label>
-                  <input
-                    id="consultation-name"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    className={fieldClass}
-                    autoComplete="name"
-                    required
-                  />
-                </div>
-                <div>
-                  <label htmlFor="consultation-phone" className="mb-1 block text-xs font-semibold text-ink">
-                    Phone / WhatsApp
-                  </label>
-                  <input
-                    id="consultation-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    className={fieldClass}
-                    autoComplete="tel"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="consultation-start" className="mb-1 block text-xs font-semibold text-ink">
-                    Start date <span className="font-normal text-muted">(optional)</span>
-                  </label>
-                  <input
-                    id="consultation-start"
-                    type="date"
-                    value={preferredStart}
-                    onChange={(event) => setPreferredStart(event.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
-                <div className="sm:col-span-1">
-                  <label htmlFor="consultation-notes" className="mb-1 block text-xs font-semibold text-ink">
-                    Topics
-                  </label>
-                  <textarea
-                    id="consultation-notes"
-                    rows={2}
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  className={fieldClass}
-                  placeholder="e.g. pen design, feeding program, record-keeping"
-                  />
-                </div>
-              </div>
-
-              {submitError ? (
-                <p className="mt-3 text-center text-xs text-red-700" role="alert">
-                  {submitError}
-                </p>
-              ) : null}
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`${primaryButtonClass} mx-auto mt-4 w-auto gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.12em] disabled:opacity-60`}
-              >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                {submitting ? "Saving…" : "Request dates"}
-              </button>
-              {sent ? (
-                <p className="mt-2 text-center text-xs text-muted">
-                  Booking saved when online. WhatsApp opens to confirm dates with the farm.
-                </p>
-              ) : null}
-          </form>
-        </div>
-      </section>
-    )
   }
 
   return (
