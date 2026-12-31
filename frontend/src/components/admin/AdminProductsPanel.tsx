@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react"
 import {
+  catalogImageSrc,
   deleteProduct,
   normalizeProductInput,
   slugifyProductId,
@@ -157,7 +158,7 @@ export function AdminProductsPanel({ products, onChanged }: AdminProductsPanelPr
                 <td className="px-4 py-3">{formatListPrice(product)}</td>
                 <td className="px-4 py-3">{product.is_featured ? "Yes" : "No"}</td>
                 <td className="px-4 py-3">{product.is_active ? "Yes" : "No"}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3 whitespace-nowrap">
                   <button type="button" className="mr-3 font-semibold text-brand" onClick={() => openEdit(product)}>
                     Edit
                   </button>
@@ -313,7 +314,7 @@ function ProductFields({
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start">
           {editing.image_url ? (
             <img
-              src={editing.image_url}
+              src={catalogImageSrc(editing.id, editing.image_url)}
               alt={editing.alt || "Preview"}
               className="h-24 w-24 shrink-0 rounded-xl border border-line object-cover"
             />
@@ -385,18 +386,18 @@ function ProductFields({
             ))}
           </select>
           <p className="mt-1 text-xs text-muted">
-            B2B live pigs are priced per kg in the shop. Piglets and household pigs use a price range and WhatsApp to
-            agree final price.
+            B2B live pigs are priced per kg. Piglets, household pigs, and breeding stock use a price range. Buy opens a
+            request form, then email and WhatsApp.
           </p>
         </label>
       ) : null}
 
       {editing.category === "manure" ? (
-        <p className="text-sm text-muted sm:col-span-2">Manure is sold per kg on the shop (add to cart).</p>
+        <p className="text-sm text-muted sm:col-span-2">Manure is sold per kg. Buy saves an order, emails the farm, and opens WhatsApp.</p>
       ) : null}
 
       {editing.category === "regen" ? (
-        <p className="text-sm text-muted sm:col-span-2">Farm visits and advice use a price range and WhatsApp to book.</p>
+        <p className="text-sm text-muted sm:col-span-2">Farm visits use a price range. Buy saves a request, emails the farm, and opens WhatsApp.</p>
       ) : null}
 
       <label className="block text-sm">

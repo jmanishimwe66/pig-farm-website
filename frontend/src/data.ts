@@ -18,7 +18,7 @@ export const FARM_PHONE_DISPLAY = "+250 783 839 970"
 export const FARM_WHATSAPP = "250783839970"
 export const FARM_EMAIL = "desk@stronglivestock.rw"
 export const FARM_HOURS = "By appointment · 7:00 AM – 6:00 PM"
-export const FARM_LOCATION = "Rugerero, Rwanda"
+export const FARM_LOCATION = "Rugerero, Rubavu, Rwanda"
 
 export const topBarTagline =
   "A growing pig business in Rugerero building a sustainable farm—pigs, manure, and regenerative crops."
@@ -55,7 +55,7 @@ export const impactTiles: readonly ImpactTile[] = [
   {
     id: "started",
     kind: "stat",
-    label: "Our background",
+    label: "Our story",
     text: "Founded in 2024 in Rugerero—two pigs, a herd that grew past 50, then a pause to rebuild pens, water, and breeding plans before expanding again.",
     href: "/about",
     tone: "cream",
@@ -72,13 +72,13 @@ export const impactTiles: readonly ImpactTile[] = [
     kind: "stat",
     label: "What sets our farm apart",
     items: [
-      "Infrastructure that works",
-      "Better livestock management",
-      "A business built on the numbers",
+      "Integrated pig and crop farming",
+      "Automated watering systems",
+      "Digital farm records",
     ],
-    href: "/#services",
+    href: "/farm-life",
     tone: "gold",
-    ctaLabel: "Explore our services",
+    ctaLabel: "Explore farm life",
   },
 ]
 
@@ -157,7 +157,7 @@ export const shopToolbarFilters: readonly {
   {
     id: "piglet",
     label: "Piglet",
-    description: "Young pigs for farmers and growers—confirm price and availability on WhatsApp.",
+    description: "Young pigs for farmers and growers—confirm price and availability with the farm.",
     href: "/shop/piglet",
   },
   {
@@ -169,7 +169,7 @@ export const shopToolbarFilters: readonly {
   {
     id: "breeding-household",
     label: "Breeding & household pig",
-    description: "Breeding stock and pigs for families—priced by animal or size on WhatsApp.",
+    description: "Breeding stock and pigs for families—priced by animal or size.",
     href: "/shop/breeding-household",
   },
   {
@@ -195,7 +195,7 @@ export const serviceCards: readonly ServiceCard[] = [
     id: "breeding",
     title: "Piglets & breeding stock",
     detail:
-      "Our breeding program is being developed to serve farmers seeking productive livestock. Ask about future availability.",
+      "Piglets and breeding stock for farmers and growers. Ask about current animals, size, and price.",
     image: images.serviceBreedingStock,
     alt: "Breeding stock for farmers and livestock producers",
     href: "/shop/piglet",
@@ -203,19 +203,19 @@ export const serviceCards: readonly ServiceCard[] = [
   },
   {
     id: "household",
-    title: "Household pigs",
+    title: "Farm visits & consulting",
     detail:
-      "Pigs for families and home use. We confirm size, availability, and price when you reach out—no fixed online pricing.",
-    image: images.serviceHouseholdPigs,
-    alt: "Pigs for households and families",
-    href: "/shop/breeding-household",
-    category: "pigs",
+      "Visit the farm and get practical advice on pig care, housing, and day-to-day management. Book a consultation to arrange a visit.",
+    image: images.serviceFarmVisit,
+    alt: "Farm visit and consulting at Strong Livestock",
+    href: "/consultation",
+    category: "regen",
   },
   {
     id: "manure",
-    title: "Farm byproducts",
+    title: "Organic manure",
     detail:
-      "We are exploring ways to put livestock manure to productive use in agriculture. Availability is confirmed directly with the farm.",
+      "Organic manure for crop farmers, sold by the kilogram. Confirm current stock and pickup with the farm.",
     image: images.serviceOrganicManure,
     alt: "Organic manure fertilizer for crop farmers",
     href: "/shop/other-farm",
@@ -227,27 +227,15 @@ export const serviceCards: readonly ServiceCard[] = [
 export const servicesBackdrop = images.unsplashServicesBackdrop
 
 export const shopIntro = {
-  title: "Farm stock & produce",
+  title: "Farm shop",
   ctaLabel: "Shop now",
   ctaHref: "/shop",
   pageTitle: "Farm shop",
   pageLead:
-    "Live pigs, organic manure, and regen offerings from our Rugerero farm—priced per product with WhatsApp or cart checkout.",
+    "Live pigs, organic manure, and farm offerings from Rugerero. Send a buy request and we confirm stock and price.",
   pageParagraphs: [
     "Strong Livestock raises and sells pigs from our farm in Rugerero. Ask about live stock, manure for soil fertility, and upcoming crop produce as we grow regenerative farming on our five hectares.",
   ],
-} as const
-
-export const cartPageHero = {
-  title: "Shopping cart",
-  lead: "Review your order list. Weight and price are confirmed with the farm before payment.",
-  ctaLabel: "Browse shop",
-  ctaHref: "/shop",
-} as const
-
-export const checkoutPageHero = {
-  title: "Confirm & send on WhatsApp",
-  lead: "Add your details, then finish on WhatsApp with the farm desk. Nothing is charged here.",
 } as const
 
 export const shopProducts: readonly ShopProduct[] = [
@@ -268,7 +256,7 @@ export const shopProducts: readonly ShopProduct[] = [
     id: "household-pigs",
     name: "Household pigs",
     detail: "Pigs for households and families—final price depends on size and weight",
-    image: images.pigStanding,
+    image: images.serviceHouseholdPigs,
     alt: "Pigs ready for household buyers",
     category: "pigs",
     saleType: "household",
@@ -279,7 +267,7 @@ export const shopProducts: readonly ShopProduct[] = [
   },
   {
     id: "breeding-stock",
-    name: "Breeding stock",
+    name: "Breeding Stock",
     detail: "Pigs for farmers and livestock producers—price varies by animal",
     image: images.pigletWeaning,
     alt: "Breeding stock for farmers and producers",
@@ -292,9 +280,9 @@ export const shopProducts: readonly ShopProduct[] = [
   },
   {
     id: "organic-manure",
-    name: "Organic manure",
+    name: "Organic Manure",
     detail: "Fertilizer for crop farmers—sold by the kilogram",
-    image: images.manureSustainability,
+    image: images.serviceOrganicManure,
     alt: "Organic pig manure for crop farmers",
     category: "manure",
     saleType: "per_kg",
@@ -305,9 +293,9 @@ export const shopProducts: readonly ShopProduct[] = [
   },
   {
     id: "farm-visit",
-    name: "Farm visit & advice",
+    name: "Farm Visits & Consulting",
     detail: "Learn practical skills from our growing regenerative pig farm",
-    image: images.pigFieldWide,
+    image: images.serviceFarmVisit,
     alt: "Visitors learning practical farming at Strong Livestock",
     category: "regen",
     saleType: "range_quote",
@@ -315,6 +303,19 @@ export const shopProducts: readonly ShopProduct[] = [
     priceRwf: 15000,
     priceRwfMax: 45000,
     reviews: 5,
+  },
+  {
+    id: "piglet",
+    name: "Piglet",
+    detail: "Young pigs for farmers and growers—confirm price and availability with the farm",
+    image: images.pigletsYard,
+    alt: "Piglets at Strong Livestock",
+    category: "pigs",
+    saleType: "piglet",
+    pricingMode: "fixed",
+    priceRwf: 40000,
+    priceRwfMax: 50000,
+    reviews: 4,
   },
 ]
 
@@ -331,7 +332,7 @@ export const aboutPage = {
   ],
   heroImages: [
     {
-      src: images.aboutHeroTeam,
+      src: "https://res.cloudinary.com/efzpryhb/image/upload/v1796078004/P1024997_converted_iusls1.avif",
       alt: "Strong Livestock team at daily care and housing in Rugerero",
     },
     {
@@ -383,7 +384,7 @@ export const aboutPage = {
   offerings: {
     title: "Explore what we offer from the farm",
     image: {
-      src: images.pigFacing,
+      src: "https://res.cloudinary.com/efzpryhb/image/upload/v1798709382/Armstrong_inspecting_livestock_in_pens_-_P1128663_smrh45.jpg",
       alt: "Healthy stock and regenerative plans on the farm",
     },
   },
@@ -423,7 +424,7 @@ export const interests = [
 
 export const farmLife = {
   eyebrow: "From the farm blog",
-  title: "Learning every day. Building a sustainable future.",
+  title: "Rethinking pig farming in Rwanda. One step at a time.",
   heroLead:
     "Stories from Rugerero on how we care for pigs, improve the farm, and plan crops alongside livestock.",
   text: "At Strong Livestock, farming is not just about raising animals. It is about using our resources wisely, improving housing and water, and growing crops that work with our pigs.",
@@ -502,11 +503,11 @@ export const consultationCopy = {
   ],
   bookingHeading: "Reserve your dates",
   bookingAside:
-    "After you submit, WhatsApp opens with your request. We confirm availability, start date, and payment directly with you—usually within one business day.",
+    "After you submit, the farm desk receives your request by email and WhatsApp opens with the same booking. We confirm availability, start date, and payment—usually within one business day.",
   formTitle: "Your booking request",
-  formLead: "All fields except start date are required to open WhatsApp.",
-  formFootnote: "No payment on this site. Estimated total is USD per farm day; final price confirmed on WhatsApp.",
-  submitLabel: "Send & open WhatsApp",
+  formLead: "Name and phone are required. Start date, email, and notes are optional.",
+  formFootnote: "No payment on this site. We email the farm desk and open WhatsApp with your booking.",
+  submitLabel: "Send booking request",
   ratePerDayUsd: 15,
   minDays: 1,
   maxDays: 14,
@@ -548,11 +549,6 @@ export const searchEntries: readonly SearchEntry[] = [
     href: "/shop/other-farm",
     title: "Shop · Manure & farm products",
     text: "Pig manure, farm visits, and more",
-  },
-  {
-    href: "/checkout",
-    title: "Checkout",
-    text: "Confirm your request and send it on WhatsApp",
   },
   {
     href: "/farm-life",

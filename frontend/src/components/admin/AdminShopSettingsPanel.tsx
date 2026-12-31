@@ -55,8 +55,7 @@ export function AdminShopSettingsPanel({ settings, onSaved }: AdminShopSettingsP
       <header>
         <h2 className="font-display text-3xl font-bold text-ink">Shop &amp; WhatsApp</h2>
         <p className="mt-2 text-sm text-muted">
-          Contact number used for Call links and <code className="text-ink">wa.me</code> checkout across the site. Stored
-          in Supabase (no separate backend).
+          Contact number used for Call links and WhatsApp messages across the site. Stored in Supabase.
         </p>
       </header>
 
@@ -83,9 +82,9 @@ export function AdminShopSettingsPanel({ settings, onSaved }: AdminShopSettingsP
             onChange={(event) => setCheckoutEnabled(event.target.checked)}
           />
           <span>
-            <span className="font-semibold text-ink">WhatsApp checkout on order page</span>
+            <span className="font-semibold text-ink">Open WhatsApp after a shop request</span>
             <span className="mt-0.5 block text-muted">
-              When off, customers still see orders in Supabase but the checkout page hides the WhatsApp handoff button.
+              When off, Buy still saves the order and emails the farm desk. WhatsApp is the extra handoff.
             </span>
           </span>
         </label>

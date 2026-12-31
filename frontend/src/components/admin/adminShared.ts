@@ -36,7 +36,7 @@ export function saleTypeLabel(saleType: ProductSaleType) {
 export function productListKindLabel(category: ShopCategoryId, saleType: ProductSaleType) {
   if (category === "pigs") return PIG_LINE_LABELS[saleTypeToPigLine(saleType)]
   if (category === "manure") return "Manure (per kg)"
-  return "Farm service (WhatsApp)"
+  return "Farm service"
 }
 
 export function pigLineLabel(line: PigLine) {

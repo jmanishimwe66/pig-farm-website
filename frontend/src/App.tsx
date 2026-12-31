@@ -1,11 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { AboutPage } from "./components/AboutPage.tsx"
-import { CartPage } from "./components/CartPage.tsx"
-import { CheckoutPage } from "./components/CheckoutPage.tsx"
 import { ConsultationPage } from "./components/ConsultationPage.tsx"
 import { FarmLifePage } from "./components/FarmLifePage.tsx"
 import { FarmStoryPage } from "./components/FarmStoryPage.tsx"
 import { Header } from "./components/Header.tsx"
+import { NotFoundPage } from "./components/NotFoundPage.tsx"
 import { HeroWithBookingBar } from "./components/HeroWithBookingBar.tsx"
 import { ImpactStrip } from "./components/ImpactStrip.tsx"
 import { ProductsBlogContact } from "./components/ProductsBlogContact.tsx"
@@ -24,27 +23,10 @@ import {
   type AppView,
   type ShopCategoryParam,
 } from "./navigation.ts"
-import type { CatalogItem, OrderLine } from "./types.ts"
 
 const AdminPage = lazy(() =>
   import("./components/admin/AdminPage.tsx").then((mod) => ({ default: mod.AdminPage })),
 )
-
-const CART_STORAGE_KEY = "strong-livestock-cart-v1"
-
-function readStoredCart(): OrderLine[] {
-  try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as OrderLine[]
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter(
-      (line) => line && typeof line.id === "string" && typeof line.name === "string" && typeof line.qty === "number",
-    )
-  } catch {
-    return []
-  }
-}
 
 function syncRoute(
   setView: (view: AppView) => void,
@@ -60,7 +42,8 @@ function syncRoute(
     setShopCategory(shopCategoryFromPath())
     setFarmStoryId(farmStoryFromPath())
     window.setTimeout(() => {
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      const target = document.getElementById("contact-page") ?? document.getElementById("contact")
+      target?.scrollIntoView({ behavior: "smooth", block: "start" })
     }, 50)
     return
   }
@@ -70,7 +53,8 @@ function syncRoute(
   const hash = window.location.hash
   if (hash === "#contact") {
     window.setTimeout(() => {
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      const target = document.getElementById("contact-page") ?? document.getElementById("contact")
+      target?.scrollIntoView({ behavior: "smooth", block: "start" })
     }, 50)
     return
   }
@@ -95,11 +79,6 @@ export default function App() {
   })
   const [farmStoryId, setFarmStoryId] = useState<string | null>(() => farmStoryFromPath())
   const isAdminView = view === "admin"
-  const [lines, setLines] = useState<OrderLine[]>(() => readStoredCart())
-
-  useEffect(() => {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(lines))
-  }, [lines])
 
   useEffect(() => {
     function onNavigate() {
@@ -107,18 +86,11 @@ export default function App() {
     }
     window.addEventListener("popstate", onNavigate)
     window.addEventListener("app:navigation", onNavigate)
+    onNavigate()
     return () => {
       window.removeEventListener("popstate", onNavigate)
       window.removeEventListener("app:navigation", onNavigate)
     }
-  }, [])
-
-  const openCart = useCallback(() => {
-    goToView("cart")
-  }, [])
-
-  const openCheckout = useCallback(() => {
-    goToView("checkout")
   }, [])
 
   const openFullShop = useCallback(() => {
@@ -131,25 +103,6 @@ export default function App() {
 
   const openAboutPage = useCallback(() => {
     goToView("about")
-  }, [])
-
-  const addItem = useCallback((item: CatalogItem, qty = 1) => {
-    const amount = Math.max(1, Math.min(qty, 5000))
-    setLines((current) => {
-      const found = current.find((line) => line.id === item.id)
-      if (!found) return [...current, { ...item, qty: amount }]
-      return current.map((line) =>
-        line.id === item.id ? { ...line, qty: Math.min(line.qty + amount, 5000) } : line,
-      )
-    })
-    goToView("cart")
-  }, [])
-
-  const changeQty = useCallback((id: string, nextQty: number) => {
-    setLines((current) => {
-      if (nextQty <= 0) return current.filter((line) => line.id !== id)
-      return current.map((line) => (line.id === id ? { ...line, qty: Math.min(nextQty, 5000) } : line))
-    })
   }, [])
 
   return (
@@ -173,7 +126,7 @@ export default function App() {
               <HeroWithBookingBar />
               <ImpactStrip />
               <ServicesOccasionsGrid onBrowseAll={openFullShop} />
-              <ProductsBlogContact onAdd={addItem} onOpenFullShop={openFullShop} />
+              <ProductsBlogContact onOpenFullShop={openFullShop} />
             </>
           ) : null}
 
@@ -184,16 +137,12 @@ export default function App() {
           ) : null}
 
           {view === "shop" ? (
-            <ShopSection onAdd={addItem} variant="full" category={shopCategory} />
+            <ShopSection variant="full" category={shopCategory} />
           ) : null}
 
           {view === "consultation" ? <ConsultationPage /> : null}
 
-          {view === "cart" ? (
-            <CartPage lines={lines} onChangeQty={changeQty} onCheckout={openCheckout} />
-          ) : null}
-
-          {view === "checkout" ? <CheckoutPage lines={lines} onEditCart={openCart} /> : null}
+          {view === "not-found" ? <NotFoundPage /> : null}
 
           {view === "admin" ? (
             <Suspense fallback={<div className="min-h-screen bg-canvas p-8 text-sm text-muted">Loading admin…</div>}>

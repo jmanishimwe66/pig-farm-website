@@ -6,7 +6,7 @@ import { heroBandBorderClass, heroBandLinkActiveClass, heroBandLinkClass } from 
 
 const BOOK_CONSULTATION = {
   id: "consultation",
-  label: "Book consultation",
+  label: "Book a Consultation",
   href: "/consultation",
 } as const
 

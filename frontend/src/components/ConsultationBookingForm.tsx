@@ -6,6 +6,8 @@ import Plus from "lucide-react/icons/plus"
 import { consultationCopy } from "../data.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
 import { submitConsultationBooking } from "../lib/consultationApi.ts"
+import { sendFarmEmail } from "../lib/farmMail.ts"
+import { consultationEmailPayload, consultationWhatsAppMessage } from "../lib/messageTemplates.ts"
 import { isSupabaseConfigured } from "../lib/supabase.ts"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { fieldClass, primaryButtonClass } from "../ui.ts"
@@ -14,14 +16,17 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
   const { settings } = useShopSettings()
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
+  const [email, setEmail] = useState("")
   const [consultationDays, setConsultationDays] = useState<number>(consultationCopy.minDays)
   const [preferredStart, setPreferredStart] = useState("")
   const [notes, setNotes] = useState("")
   const [sent, setSent] = useState(false)
+  const [emailed, setEmailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const estimatedTotal = consultationDays * consultationCopy.ratePerDayUsd
+  const dayLabel = `${consultationDays} day${consultationDays === 1 ? "" : "s"}`
 
   function setDays(next: number) {
     const clamped = Math.min(consultationCopy.maxDays, Math.max(consultationCopy.minDays, next))
@@ -45,7 +50,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
           consultationDays,
           ratePerDayUsd: consultationCopy.ratePerDayUsd,
           preferredStart: preferredStart.trim(),
-          notes: notes.trim(),
+          notes: [email.trim() ? `Email: ${email.trim()}` : "", notes.trim()].filter(Boolean).join("\n"),
         })
       } catch (error) {
         setSubmitError(error instanceof Error ? error.message : "Could not save booking")
@@ -54,18 +59,34 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
       }
     }
 
-    const message = [
-      "Hello Strong Livestock — consultation booking request.",
-      bookingRef ? `Booking ref: ${bookingRef}` : "",
-      `Name: ${name.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Consultation period: ${consultationDays} day${consultationDays === 1 ? "" : "s"} ($${consultationCopy.ratePerDayUsd}/day)`,
-      `Estimated total: $${estimatedTotal}`,
-      preferredStart.trim() ? `Preferred start: ${preferredStart.trim()}` : "",
-      notes.trim() ? `Topics / notes: ${notes.trim()}` : "",
-    ]
+    const payload = {
+      bookingRef,
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      days: consultationDays,
+      ratePerDayUsd: consultationCopy.ratePerDayUsd,
+      estimatedTotalUsd: estimatedTotal,
+      preferredStart: preferredStart.trim(),
+      notes: notes.trim(),
+    }
 
-    window.open(whatsappUrl(settings, message.filter(Boolean).join("\n")), "_blank", "noopener,noreferrer")
+    let emailSent = false
+    try {
+      await sendFarmEmail(consultationEmailPayload(payload))
+      emailSent = true
+    } catch {
+      emailSent = false
+    }
+
+    window.open(whatsappUrl(settings, consultationWhatsAppMessage(payload)), "_blank", "noopener,noreferrer")
+    setName("")
+    setPhone("")
+    setEmail("")
+    setPreferredStart("")
+    setNotes("")
+    setConsultationDays(consultationCopy.minDays)
+    setEmailed(emailSent)
     setSent(true)
     setSubmitting(false)
   }
@@ -73,7 +94,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
   return (
     <form
       id={formId}
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
       className="rounded-3xl border border-line bg-surface p-6 shadow-[0_20px_50px_rgba(23,61,43,0.08)] sm:p-8"
     >
       <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
@@ -86,7 +107,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
         <div className="hidden shrink-0 text-right sm:block">
           <p className="font-display text-2xl font-bold text-brand">${estimatedTotal}</p>
           <p className="text-xs text-muted">
-            {consultationDays} day{consultationDays === 1 ? "" : "s"} × ${consultationCopy.ratePerDayUsd}
+            {dayLabel} × ${consultationCopy.ratePerDayUsd}
           </p>
         </div>
       </div>
@@ -98,6 +119,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
         <div className="mt-3 flex flex-wrap gap-2">
           {consultationCopy.dayPresets.map((preset) => {
             const active = consultationDays === preset
+            const label = `${preset} day${preset === 1 ? "" : "s"}`
             return (
               <button
                 key={preset}
@@ -107,7 +129,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
                   active ? "bg-brand text-white" : "bg-cream text-ink hover:bg-accent-soft"
                 }`}
               >
-                {preset} day{preset === 1 ? "" : "s"}
+                {label}
               </button>
             )
           })}
@@ -123,7 +145,7 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
             <Minus className="h-4 w-4" aria-hidden="true" />
           </button>
           <p className="flex-1 text-center font-display text-sm font-bold text-ink">
-            {consultationDays} day{consultationDays === 1 ? "" : "s"}
+            {dayLabel}
             <span className="mt-0.5 block text-xs font-normal text-muted sm:inline sm:mt-0 sm:ml-2">
               est. ${estimatedTotal} total
             </span>
@@ -172,6 +194,19 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
+          <label htmlFor="consultation-email" className="mb-1.5 block text-sm font-semibold text-ink">
+            Email <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input
+            id="consultation-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={fieldClass}
+            autoComplete="email"
+          />
+        </div>
+        <div>
           <label htmlFor="consultation-start" className="mb-1.5 block text-sm font-semibold text-ink">
             Preferred start <span className="font-normal text-muted">(optional)</span>
           </label>
@@ -189,19 +224,20 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
             />
           </div>
         </div>
-        <div className="sm:col-span-1">
-          <label htmlFor="consultation-notes" className="mb-1.5 block text-sm font-semibold text-ink">
-            What do you want to focus on?
-          </label>
-          <textarea
-            id="consultation-notes"
-            rows={3}
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className={fieldClass}
-            placeholder="Pen layout, feeding, records, scaling the herd…"
-          />
-        </div>
+      </div>
+
+      <div className="mt-4">
+        <label htmlFor="consultation-notes" className="mb-1.5 block text-sm font-semibold text-ink">
+          What do you want to focus on? <span className="font-normal text-muted">(optional)</span>
+        </label>
+        <textarea
+          id="consultation-notes"
+          rows={3}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          className={fieldClass}
+          placeholder="Pen layout, feeding, records, scaling the herd…"
+        />
       </div>
 
       {submitError ? (
@@ -216,12 +252,14 @@ export function ConsultationBookingForm({ formId = "book-consultation" }: { form
         className={`${primaryButtonClass} mt-6 w-full gap-2 disabled:opacity-60 sm:w-auto`}
       >
         <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        {submitting ? "Saving request…" : consultationCopy.submitLabel}
+        {submitting ? "Sending request…" : consultationCopy.submitLabel}
       </button>
 
       {sent ? (
         <p className="mt-3 text-sm text-muted">
-          Request saved when online. WhatsApp opens so you can confirm dates with the farm desk.
+          {emailed
+            ? "Request saved. The farm desk was emailed, and WhatsApp opens so you can confirm dates."
+            : "Request saved. WhatsApp opens so you can confirm dates. If the farm email did not go through, send the WhatsApp message so the desk still receives it."}
         </p>
       ) : (
         <p className="mt-3 text-xs text-muted">{consultationCopy.formFootnote}</p>

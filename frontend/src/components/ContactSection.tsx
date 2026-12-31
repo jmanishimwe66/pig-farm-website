@@ -3,35 +3,50 @@ import MessageCircle from "lucide-react/icons/message-circle"
 import Phone from "lucide-react/icons/phone"
 import { contactCopy, FARM_EMAIL, FARM_HOURS, FARM_LOCATION, interests } from "../data.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import { sendFarmEmail } from "../lib/farmMail.ts"
+import { contactEmailPayload, contactWhatsAppMessage } from "../lib/messageTemplates.ts"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { fieldClass, primaryButtonClass, secondaryButtonClass } from "../ui.ts"
 
-type ContactSectionProps = {
-  onOpenCheckout?: () => void
-}
-
-export function ContactSection({ onOpenCheckout }: ContactSectionProps) {
+export function ContactSection() {
   const { settings } = useShopSettings()
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
+  const [email, setEmail] = useState("")
   const [interest, setInterest] = useState("")
   const [notes, setNotes] = useState("")
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
     if (name.trim().length < 2 || phone.trim().length < 3 || !interest) return
 
-    const message = [
-      "Hello Strong Livestock — contact request.",
-      `Name: ${name.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Interest: ${interest}`,
-      notes.trim() ? `Notes: ${notes.trim()}` : "",
-    ]
+    setSubmitting(true)
+    setError(null)
+    const payload = {
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      interest,
+      notes: notes.trim(),
+    }
 
-    window.open(whatsappUrl(settings, message.filter(Boolean).join("\n")), "_blank", "noopener,noreferrer")
+    try {
+      await sendFarmEmail(contactEmailPayload(payload))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not email the farm desk")
+    }
+
+    window.open(whatsappUrl(settings, contactWhatsAppMessage(payload)), "_blank", "noopener,noreferrer")
+    setName("")
+    setPhone("")
+    setEmail("")
+    setInterest("")
+    setNotes("")
     setSent(true)
+    setSubmitting(false)
   }
 
   return (
@@ -70,16 +85,12 @@ export function ContactSection({ onOpenCheckout }: ContactSectionProps) {
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               WhatsApp
             </a>
-            {onOpenCheckout ? (
-              <button type="button" onClick={onOpenCheckout} className={secondaryButtonClass}>
-                Checkout cart
-              </button>
-            ) : null}
           </div>
         </div>
 
-        <form onSubmit={submit} className="rounded-3xl border border-line bg-surface p-6 shadow-lg sm:p-8">
-          <p className="font-display text-lg font-bold tracking-wide text-ink uppercase">Send a WhatsApp request</p>
+        <form onSubmit={(event) => void submit(event)} className="rounded-3xl border border-line bg-surface p-6 shadow-lg sm:p-8">
+          <p className="font-display text-lg font-bold tracking-wide text-ink uppercase">Send a request</p>
+          <p className="mt-2 text-sm text-muted">We email the farm desk and open WhatsApp with the same message.</p>
           <div className="mt-5 space-y-4">
             <div>
               <label htmlFor="contact-name" className="mb-1.5 block text-sm font-semibold text-ink">
@@ -106,6 +117,19 @@ export function ContactSection({ onOpenCheckout }: ContactSectionProps) {
                 className={fieldClass}
                 autoComplete="tel"
                 required
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-email" className="mb-1.5 block text-sm font-semibold text-ink">
+                Email <span className="font-normal text-muted">(optional)</span>
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={fieldClass}
+                autoComplete="email"
               />
             </div>
             <div>
@@ -140,12 +164,19 @@ export function ContactSection({ onOpenCheckout }: ContactSectionProps) {
                 placeholder="Preferred weight, breed, or delivery day"
               />
             </div>
-            <button type="submit" className={`${primaryButtonClass} w-full gap-2`}>
+            {error ? (
+              <p className="text-sm text-red-700" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button type="submit" disabled={submitting} className={`${primaryButtonClass} w-full gap-2 disabled:opacity-60`}>
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Open WhatsApp
+              {submitting ? "Sending…" : "Send request"}
             </button>
             {sent ? (
-              <p className="text-center text-sm text-muted">WhatsApp should open with your message ready to send.</p>
+              <p className="text-center text-sm text-muted">
+                Request sent. Check WhatsApp to finish the message with the farm desk.
+              </p>
             ) : null}
           </div>
         </form>

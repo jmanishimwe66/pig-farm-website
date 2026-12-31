@@ -1,22 +1,15 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { shopIntro, shopToolbarFilters } from "../data.ts"
 import { navigateHref, type ShopCategoryParam } from "../navigation.ts"
 import { productMatchesShopRoute } from "../lib/shopFilters.ts"
 import { useShopCatalog } from "../context/ShopCatalogContext.tsx"
-import { useShopSettings } from "../context/ShopSettingsContext.tsx"
-import {
-  buildProductWhatsAppMessage,
-  formatProductPrice,
-  isPerKgSaleType,
-  productCardSubtitle,
-  usesCartCheckout,
-} from "../lib/productPricing.ts"
-import { whatsappUrl } from "../lib/shopSettings.ts"
-import type { CatalogItem, ShopProduct } from "../types.ts"
+import { formatProductPrice } from "../lib/productPricing.ts"
+import type { ShopProduct } from "../types.ts"
 import { secondaryButtonClass } from "../ui.ts"
 import { images } from "../assets/images.ts"
 import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { EcommerceProductCard } from "./EcommerceProductCard.tsx"
+import { ProductBuyDialog } from "./ProductBuyDialog.tsx"
 
 function ShopCatalogToolbar({
   activeCategory,
@@ -65,7 +58,6 @@ function ShopCatalogToolbar({
 }
 
 type ShopSectionProps = {
-  onAdd: (item: CatalogItem, qty?: number) => void
   /** Landing shows 3 most recently added products; full shop shows the complete catalog. */
   variant?: "landing" | "full"
   onOpenFullShop?: () => void
@@ -73,61 +65,22 @@ type ShopSectionProps = {
   category?: ShopCategoryParam
 }
 
-function ProductCard({
-  product,
-  onAdd,
-}: {
-  product: ShopProduct
-  onAdd: (item: CatalogItem, qty?: number) => void
-}) {
-  const { settings } = useShopSettings()
-  const minKg = product.minKg ?? (product.saleType === "commercial_live" ? 30 : 1)
-  const checkoutOnCart = usesCartCheckout(product.saleType)
-
-  function handleBuy() {
-    if (!checkoutOnCart) {
-      window.open(whatsappUrl(settings, buildProductWhatsAppMessage(product)), "_blank", "noopener,noreferrer")
-      return
-    }
-
-    if (isPerKgSaleType(product.saleType)) {
-      onAdd(
-        {
-          id: product.id,
-          name: product.name,
-          detail: `${formatProductPrice(product)} · min ${minKg} kg`,
-        },
-        minKg,
-      )
-      return
-    }
-
-    onAdd(
-      {
-        id: product.id,
-        name: product.name,
-        detail: formatProductPrice(product),
-      },
-      1,
-    )
-  }
-
+function ProductCard({ product, onBuy }: { product: ShopProduct; onBuy: (product: ShopProduct) => void }) {
   return (
     <EcommerceProductCard
       className="mx-auto sm:mx-0"
       title={product.name}
-      subtitle={productCardSubtitle(product)}
-      description={product.detail}
       price={formatProductPrice(product)}
       images={[product.image]}
-      buyLabel={checkoutOnCart ? "Buy Now" : "WhatsApp"}
-      onBuyClick={handleBuy}
+      buyLabel="Buy"
+      onBuyClick={() => onBuy(product)}
     />
   )
 }
 
-export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, category = null }: ShopSectionProps) {
+export function ShopSection({ variant = "landing", onOpenFullShop, category = null }: ShopSectionProps) {
   const { products: catalog, recentProducts, loading } = useShopCatalog()
+  const [buying, setBuying] = useState<ShopProduct | null>(null)
   const isFull = variant === "full"
 
   const categoriesWithProducts = useMemo(() => {
@@ -155,6 +108,8 @@ export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, catego
           ctaHref="#shop-products"
           imageSrc={images.shopHeroPigs}
           imageAlt="Pigs in the pen at Strong Livestock, Rugerero"
+          imagePosition="shop"
+          imageFrameClassName="relative isolate h-[42dvh] min-h-[240px] max-h-[340px] w-full overflow-hidden sm:h-[min(48dvh,420px)] sm:max-h-[440px] sm:min-h-[300px]"
           priority
         />
 
@@ -167,36 +122,42 @@ export function ShopSection({ onAdd, variant = "landing", onOpenFullShop, catego
           ) : (
             <div className="mx-auto grid max-w-7xl justify-items-center gap-8 sm:grid-cols-2 sm:justify-items-stretch lg:grid-cols-3">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onAdd={onAdd} />
+                <ProductCard key={product.id} product={product} onBuy={setBuying} />
               ))}
             </div>
           )}
         </section>
+        <ProductBuyDialog key={buying?.id ?? "closed"} product={buying} onClose={() => setBuying(null)} />
       </div>
     )
   }
 
   return (
     <section id="shop" className="scroll-mt-24 bg-surface px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
-          <h2 className="max-w-xl font-display text-3xl font-bold tracking-wide text-ink uppercase sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
-            {shopIntro.title}
-          </h2>
-          <button type="button" onClick={onOpenFullShop} className={`${secondaryButtonClass} shrink-0`}>
-            {shopIntro.ctaLabel}
-          </button>
-        </header>
+      <div className="mx-auto grid max-w-7xl sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-x-8">
+        <h2 className="max-w-xl font-display text-3xl font-bold tracking-wide text-ink uppercase sm:col-start-1 sm:row-start-1 sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
+          {shopIntro.title}
+        </h2>
+        <button
+          type="button"
+          onClick={onOpenFullShop}
+          className={`${secondaryButtonClass} order-3 mt-10 shrink-0 justify-self-start sm:order-none sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-self-end`}
+        >
+          {shopIntro.ctaLabel}
+        </button>
         {loading ? (
-          <p className="mt-10 text-sm text-muted sm:mt-12">Loading products…</p>
+          <p className="order-2 mt-10 text-sm text-muted sm:order-none sm:col-span-2 sm:row-start-2 sm:mt-12">
+            Loading products…
+          </p>
         ) : (
-          <div className="mt-10 grid justify-items-center gap-6 sm:mt-12 sm:grid-cols-2 sm:justify-items-stretch sm:gap-8 lg:grid-cols-3">
+          <div className="order-2 mt-10 grid justify-items-center gap-6 sm:order-none sm:col-span-2 sm:row-start-2 sm:mt-12 sm:grid-cols-2 sm:justify-items-stretch sm:gap-8 lg:grid-cols-3">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={onAdd} />
+              <ProductCard key={product.id} product={product} onBuy={setBuying} />
             ))}
           </div>
         )}
       </div>
+      <ProductBuyDialog key={buying?.id ?? "closed"} product={buying} onClose={() => setBuying(null)} />
     </section>
   )
 }

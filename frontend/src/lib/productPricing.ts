@@ -1,25 +1,28 @@
 import type { ProductSaleType, ShopProduct } from "../types.ts"
 
 /** Admin-facing pig lines (maps to sale_type in the database). */
-export type PigLine = "piglet" | "b2b_live" | "household"
+export type PigLine = "piglet" | "b2b_live" | "household" | "breeding"
 
 export const PIG_LINE_LABELS: Record<PigLine, string> = {
   piglet: "Piglet",
   b2b_live: "B2B live pig",
   household: "Household pig",
+  breeding: "Breeding stock",
 }
 
-export const PIG_LINE_OPTIONS: readonly PigLine[] = ["piglet", "b2b_live", "household"]
+export const PIG_LINE_OPTIONS: readonly PigLine[] = ["piglet", "b2b_live", "household", "breeding"]
 
 export function pigLineToSaleType(line: PigLine): ProductSaleType {
   if (line === "b2b_live") return "commercial_live"
   if (line === "piglet") return "piglet"
+  if (line === "breeding") return "range_quote"
   return "household"
 }
 
 export function saleTypeToPigLine(saleType: ProductSaleType): PigLine {
   if (saleType === "commercial_live") return "b2b_live"
-  if (saleType === "piglet" || saleType === "range_quote") return "piglet"
+  if (saleType === "piglet") return "piglet"
+  if (saleType === "range_quote") return "breeding"
   return "household"
 }
 
@@ -28,7 +31,7 @@ export const SALE_TYPE_LABELS: Record<ProductSaleType, string> = {
   per_kg: "Per kg (fixed RWF/kg)",
   piglet: "Piglet (price range)",
   household: "Household pig (price range)",
-  range_quote: "Price range (WhatsApp)",
+  range_quote: "Price range",
   fixed: "Fixed price",
 }
 
@@ -66,26 +69,17 @@ export function formatProductPrice(product: ShopProduct): string {
   return formatRwf(product.priceRwf)
 }
 
-export function productCardSubtitle(product: ShopProduct): string {
-  if (product.saleType === "piglet") return "Piglet · discuss on WhatsApp"
-  if (product.saleType === "household") return "Household pig · discuss on WhatsApp"
-  if (isRangeSaleType(product.saleType)) return "Discuss on WhatsApp"
-  if (product.saleType === "commercial_live") return `B2B live pig · from ${product.minKg ?? 30} kg`
-  if (product.saleType === "per_kg") return `From ${product.minKg ?? 1} kg`
-  return "Per item"
-}
-
-export function buildProductWhatsAppMessage(product: ShopProduct): string {
-  const price = formatProductPrice(product)
-  return [
-    `Hi Strong Livestock,`,
-    ``,
-    `I'm interested in: ${product.name}`,
-    `Price shown: ${price}`,
-    product.detail ? product.detail : "",
-    ``,
-    `Can we discuss availability and final price?`,
-  ]
-    .filter(Boolean)
-    .join("\n")
+/** Public URL so WhatsApp can preview the product photo in the chat. */
+export function productImageLink(src: string): string {
+  const trimmed = src.trim()
+  if (!trimmed) return ""
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  const configured = (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined)?.replace(/\/$/, "")
+  const origin = configured || (typeof window === "undefined" ? "" : window.location.origin)
+  if (!origin) return trimmed
+  try {
+    return new URL(trimmed, origin).href
+  } catch {
+    return trimmed
+  }
 }

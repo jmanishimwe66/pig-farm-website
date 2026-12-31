@@ -14,7 +14,9 @@ export type AgriTechHeroSectionProps = {
   /** `contain` = full photo; `cover` = fill frame (may crop). */
   imageFit?: "cover" | "contain"
   /** Focal point when cropping with `cover` (e.g. `top` keeps heads, trims bottom). */
-  imagePosition?: "top" | "center"
+  imagePosition?: "top" | "center" | "left" | "faces" | "shop"
+  /** Replaces the default image-frame height. Use when one page needs a shorter mobile photo. */
+  imageFrameClassName?: string
 }
 
 export function AgriTechHeroSection({
@@ -28,8 +30,18 @@ export function AgriTechHeroSection({
   priority = false,
   imageFit = "cover",
   imagePosition = "center",
+  imageFrameClassName = "relative isolate h-[max(82dvh,560px)] min-h-[560px] w-full overflow-hidden sm:min-h-[620px] lg:min-h-[680px]",
 }: AgriTechHeroSectionProps) {
-  const objectPositionClass = imagePosition === "top" ? "object-top" : "object-center"
+  const objectPositionClass =
+    imagePosition === "top"
+      ? "object-top"
+      : imagePosition === "left"
+        ? "object-left"
+        : imagePosition === "faces"
+          ? "object-[center_22%]"
+          : imagePosition === "shop"
+            ? "object-[32%_78%]"
+            : "object-center"
   const imageClass =
     imageFit === "contain"
       ? "h-full w-full object-contain object-center"
@@ -53,7 +65,7 @@ export function AgriTechHeroSection({
       </div>
 
       <div
-        className={`relative isolate h-[max(82dvh,560px)] min-h-[560px] w-full overflow-hidden sm:min-h-[620px] lg:min-h-[680px] ${
+        className={`${imageFrameClassName} ${
           imageFit === "contain" ? "flex items-center justify-center bg-[#141412]" : ""
         }`}
       >

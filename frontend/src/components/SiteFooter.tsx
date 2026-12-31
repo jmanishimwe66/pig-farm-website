@@ -4,6 +4,8 @@ import MessageCircle from "lucide-react/icons/message-circle"
 import Phone from "lucide-react/icons/phone"
 import { FARM_EMAIL, FARM_LOCATION, FARM_NAME } from "../data.ts"
 import { useShopSettings } from "../context/ShopSettingsContext.tsx"
+import { sendFarmEmail } from "../lib/farmMail.ts"
+import { newsletterEmailPayload } from "../lib/messageTemplates.ts"
 import { whatsappUrl } from "../lib/shopSettings.ts"
 import { goToConsultationSection, goToContactSection, goToView } from "../navigation.ts"
 import { BrandLogo } from "./BrandLogo.tsx"
@@ -34,6 +36,7 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const { settings } = useShopSettings()
   const [email, setEmail] = useState("")
+  const [subscribeState, setSubscribeState] = useState<"idle" | "sending" | "sent" | "error">("idle")
 
   function goSection(href: string) {
     goToView("home")
@@ -42,16 +45,26 @@ export function SiteFooter({
     }, 50)
   }
 
-  function handleNewsletter(event: FormEvent) {
+  async function handleNewsletter(event: FormEvent) {
     event.preventDefault()
     const value = email.trim()
-    const subject = encodeURIComponent(`${FARM_NAME} — farm updates request`)
-    const body = encodeURIComponent(
-      value
-        ? `Please add me to farm updates.\n\nEmail: ${value}`
-        : "Please add me to farm updates.",
-    )
-    window.location.href = `mailto:${FARM_EMAIL}?subject=${subject}&body=${body}`
+    if (!value) return
+    setSubscribeState("sending")
+    try {
+      await sendFarmEmail(newsletterEmailPayload(value))
+      setEmail("")
+      setSubscribeState("sent")
+    } catch {
+      window.open(
+        whatsappUrl(
+          settings,
+          `*${FARM_NAME} — farm updates request*\nEmail: ${value}\nFarm: ${FARM_LOCATION}\n\nPlease add this address to farm updates.`,
+        ),
+        "_blank",
+        "noopener,noreferrer",
+      )
+      setSubscribeState("error")
+    }
   }
 
   return (
@@ -85,7 +98,7 @@ export function SiteFooter({
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-white">Shop &amp; orders</p>
+              <p className="text-sm font-semibold text-white">Shop &amp; Services</p>
               <ul className="mt-4 space-y-2.5">
                 <li>
                   <FooterLink onClick={() => onOpenShop?.()}>Farm shop</FooterLink>
@@ -94,7 +107,7 @@ export function SiteFooter({
                   <FooterLink onClick={() => onOpenShop?.()}>Browse products</FooterLink>
                 </li>
                 <li>
-                  <FooterLink onClick={() => goToConsultationSection()}>Book consultation</FooterLink>
+                  <FooterLink onClick={() => goToConsultationSection()}>Book a Consultation</FooterLink>
                 </li>
                 <li>
                   <FooterLink onClick={() => goToContactSection()}>Get in touch</FooterLink>
@@ -103,7 +116,7 @@ export function SiteFooter({
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-white">Farm desk</p>
+              <p className="text-sm font-semibold text-white">Contact Us</p>
               <ul className="mt-4 space-y-2.5 text-sm text-white/75">
                 <li>
                   <a href={`tel:${settings.phoneE164}`} className="transition hover:text-white">
@@ -122,7 +135,7 @@ export function SiteFooter({
                     rel="noopener noreferrer"
                     className="transition hover:text-white"
                   >
-                    WhatsApp desk
+                    Chat on WhatsApp
                   </a>
                 </li>
               </ul>
@@ -149,7 +162,7 @@ export function SiteFooter({
             </div>
 
             <p className="mt-6 text-sm font-semibold text-white">Stay in touch with the farm</p>
-            <form onSubmit={handleNewsletter} className="mt-3">
+            <form onSubmit={(event) => void handleNewsletter(event)} className="mt-3">
               <div className="flex overflow-hidden rounded-full border border-white/20 bg-white/5 focus-within:border-white/40">
                 <input
                   type="email"
@@ -157,18 +170,25 @@ export function SiteFooter({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="Your email"
+                  required
                   className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/45 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="shrink-0 border-l border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                  disabled={subscribeState === "sending"}
+                  className="shrink-0 border-l border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
                 >
-                  Subscribe
+                  {subscribeState === "sending" ? "Sending" : "Subscribe"}
                 </button>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-white/45">
-                We will reply from {FARM_EMAIL} — no spam, just farm news and availability.
-              </p>
+              {subscribeState === "sent" ? (
+                <p className="mt-2 text-xs text-white/70">Thanks. The farm desk received your email.</p>
+              ) : null}
+              {subscribeState === "error" ? (
+                <p className="mt-2 text-xs text-white/70">
+                  Email did not go through. WhatsApp should open so the farm still gets your address, or write to {FARM_EMAIL}.
+                </p>
+              ) : null}
             </form>
           </div>
         </div>

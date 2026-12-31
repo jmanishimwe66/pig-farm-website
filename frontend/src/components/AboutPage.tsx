@@ -17,7 +17,8 @@ export function AboutPage() {
         imageSrc={aboutPage.heroImages[0]?.src}
         imageAlt={aboutPage.heroImages[0]?.alt ?? "Strong Livestock farm"}
         imageFit="cover"
-        imagePosition="top"
+        imagePosition="faces"
+        imageFrameClassName="relative isolate h-[52dvh] min-h-[280px] max-h-[420px] w-full overflow-hidden sm:h-[58dvh] sm:max-h-[520px] sm:min-h-[360px] lg:h-[62dvh] lg:max-h-[560px]"
         priority
       />
 

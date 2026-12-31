@@ -84,6 +84,27 @@ function resolveImageUrl(row: DbProductRow): string {
   return row.image_url
 }
 
+export function catalogImageSrc(productId: string, imageUrl: string) {
+  return resolveImageUrl({
+    id: productId,
+    name: "",
+    detail: "",
+    image_url: imageUrl,
+    alt: "",
+    category: "pigs",
+    sale_type: "fixed",
+    pricing_mode: "fixed",
+    price_rwf: 0,
+    price_rwf_max: null,
+    min_kg: null,
+    reviews: 0,
+    stock_qty: null,
+    is_active: true,
+    is_featured: false,
+    sort_order: 0,
+  })
+}
+
 export function mapDbProduct(row: DbProductRow): ShopProduct {
   const saleType = resolveSaleType(row)
   const staticProduct = staticById.get(row.id)

@@ -50,7 +50,7 @@ export function AdminOrdersPanel({ orders, onStatusChanged }: AdminOrdersPanelPr
     <div className="mx-auto max-w-6xl">
       <header>
         <h2 className="font-display text-3xl font-bold text-ink">Orders</h2>
-        <p className="mt-2 text-sm text-muted">{orders.length} total checkout records.</p>
+        <p className="mt-2 text-sm text-muted">{orders.length} shop requests from the Buy form.</p>
       </header>
 
       {error ? (

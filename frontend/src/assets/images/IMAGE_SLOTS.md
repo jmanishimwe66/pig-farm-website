@@ -14,5 +14,6 @@
 | `farm-10.jpg` | About: improved housing · Impact: barn tile |
 | `farm-11.jpg` | Close-up / profile hero accents |
 | `service-organic-manure.jpeg` | Manure service card · organic manure product fallback |
+| `service-farm-visit.jpg` | Services: farm visits & consulting |
 
 To change a section photo: replace the file for that slot (keep the filename), or say e.g. “use farm-08 for housing.”

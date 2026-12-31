@@ -26,7 +26,7 @@ function useActiveNavId(sectionId: string): AgriTechNavId {
 
   if (pageView === "about") return "about"
   if (pageView === "farm-life") return "farm-life"
-  if (pageView === "shop" || pageView === "cart" || pageView === "checkout") return "shop"
+  if (pageView === "shop") return "shop"
   if (pageView === "consultation") return "consultation"
   if (sectionId === "farm-life") return "farm-life"
   if (sectionId === "shop") return "shop"

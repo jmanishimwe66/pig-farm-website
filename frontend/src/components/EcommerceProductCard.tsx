@@ -1,5 +1,4 @@
 import { useState } from "react"
-import ArrowUpRight from "lucide-react/icons/arrow-up-right"
 import { SiteImage } from "./SiteImage.tsx"
 
 const DEFAULT_IMAGES = [
@@ -12,8 +11,6 @@ const DEFAULT_IMAGES = [
 
 export type EcommerceProductCardProps = {
   title?: string
-  subtitle?: string
-  description?: string
   price?: string
   images?: readonly string[]
   buyLabel?: string
@@ -23,11 +20,9 @@ export type EcommerceProductCardProps = {
 
 export function EcommerceProductCard({
   title = "Full Force Low Sneakers",
-  subtitle = "Own the Court",
-  description = "Step back to classic hoop style with a durable leather.",
   price = "Rs. 14,999.00",
   images = DEFAULT_IMAGES,
-  buyLabel = "Buy Now",
+  buyLabel = "Buy",
   onBuyClick,
   className = "",
 }: EcommerceProductCardProps) {
@@ -38,18 +33,18 @@ export function EcommerceProductCard({
 
   return (
     <article
-      className={`w-full max-w-[340px] overflow-hidden rounded-[28px] border border-line bg-surface p-3.5 shadow-sm lg:max-w-none ${className}`}
+      className={`flex w-full max-w-[340px] flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-3.5 text-ink shadow-sm lg:max-w-none ${className}`}
     >
-      <div className="group relative aspect-square w-full overflow-hidden rounded-[20px] bg-cream">
+      <div className="relative overflow-hidden rounded-[20px] bg-cream">
         <SiteImage
           src={activeImage}
           alt={title}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 340px"
-          className="h-full w-full object-cover"
+          className="aspect-[3/4] w-full object-cover lg:aspect-[100/129]"
         />
 
         {slides.length > 1 ? (
-          <div className="absolute inset-x-0 bottom-3.5 flex items-center justify-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-2.5 flex items-center justify-center gap-1.5">
             {slides.map((slide, index) => (
               <button
                 key={`${slide}-${index}`}
@@ -58,7 +53,7 @@ export function EcommerceProductCard({
                 aria-current={index === safeIndex}
                 onClick={() => setActiveIndex(index)}
                 className={`h-1.5 w-1.5 rounded-full transition-all ${
-                  index === safeIndex ? "bg-white" : "bg-white/40 hover:bg-white/70"
+                  index === safeIndex ? "bg-white" : "bg-white/45 hover:bg-white/75"
                 }`}
               />
             ))}
@@ -66,35 +61,22 @@ export function EcommerceProductCard({
         ) : null}
       </div>
 
-      <div className="px-2 pt-4 pb-2">
-        <h3 className="font-display text-xl font-bold tracking-wide text-ink">{title}</h3>
-        {subtitle ? (
-          <p className="mt-1 font-display text-sm font-medium tracking-wide text-muted">{subtitle}</p>
-        ) : null}
-        {description ? (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">{description}</p>
-        ) : null}
+      <div className="px-1 pt-4">
+        <h3 className="font-display text-[1.05rem] leading-tight font-bold tracking-wide text-ink uppercase">
+          {title}
+        </h3>
+        <p className="mt-1 font-display text-[13px] leading-snug font-semibold whitespace-nowrap text-brand">
+          {price}
+        </p>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-2 pt-3 pb-1">
-        <span className="rounded-full bg-cream px-4 py-2.5 font-display text-xs font-bold tracking-tight text-ink">
-          {price}
-        </span>
-        <button
-          type="button"
-          onClick={onBuyClick}
-          className="group/btn flex items-center gap-2.5 rounded-full bg-brand py-1.5 pr-1.5 pl-4 text-white transition-colors hover:bg-brand-deep"
-        >
-          <span className="font-display text-xs font-semibold tracking-[0.12em] uppercase">{buyLabel}</span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ochre">
-            <ArrowUpRight
-              className="text-ink transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-              size={14}
-              aria-hidden="true"
-            />
-          </span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onBuyClick}
+        className="mt-4 w-full rounded-full bg-brand px-4 py-3.5 font-display text-[12px] font-bold tracking-[0.14em] text-white uppercase transition hover:bg-brand-deep"
+      >
+        {buyLabel}
+      </button>
     </article>
   )
 }

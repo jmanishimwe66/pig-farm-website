@@ -4,7 +4,6 @@ import Clock from "lucide-react/icons/clock"
 import Droplets from "lucide-react/icons/droplets"
 import Home from "lucide-react/icons/home"
 import MapPin from "lucide-react/icons/map-pin"
-import { images } from "../assets/images.ts"
 import { consultationCopy, FARM_HOURS, FARM_LOCATION } from "../data.ts"
 import { AgriTechHeroSection } from "./AgriTechHeroSection.tsx"
 import { ConsultationBookingForm } from "./ConsultationBookingForm.tsx"
@@ -23,7 +22,7 @@ export function ConsultationPage() {
         lead={consultationCopy.heroLead}
         ctaLabel="Book dates"
         ctaHref="#book-consultation"
-        imageSrc={images.pigFieldWide}
+        imageSrc="https://res.cloudinary.com/efzpryhb/image/upload/v1798709380/Farm_assessment_-_Original_timber_structures_-_P1013395_cdbxno.jpg"
         imageAlt="Visitors learning practical pig farming at Strong Livestock, Rugerero"
         priority
       />

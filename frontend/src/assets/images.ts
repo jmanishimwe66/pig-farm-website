@@ -13,6 +13,7 @@ import farm11 from "./images/farm-11.jpg"
 import aboutHeroTeam from "./images/about-hero-team.png"
 import shopHeroPigs from "./images/shop-hero-pigs.png"
 import serviceOrganicManure from "./images/service-organic-manure.jpeg"
+import serviceFarmVisit from "./images/service-farm-visit.jpg"
 import heroVideo from "./video/hero video.webm"
 
 /**
@@ -29,6 +30,7 @@ export const images = {
   pigsGroup: farm05,
   serviceBreedingStock: farm04,
   serviceHouseholdPigs: farm06,
+  serviceFarmVisit,
   serviceOrganicManure,
 
   manureSustainability: farm07,

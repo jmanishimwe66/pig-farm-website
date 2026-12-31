@@ -27,7 +27,7 @@ export function AdminConsultationsPanel({ bookings, onStatusChanged }: AdminCons
       <header>
         <h2 className="font-display text-3xl font-bold text-ink">Consultation bookings</h2>
         <p className="mt-2 text-sm text-muted">
-          Requests from the consultation page booking form (saved in Supabase, then customer continues on WhatsApp).
+          Requests from the consultation page booking form. Each booking is saved here, emailed to the farm desk, and opened in WhatsApp.
         </p>
       </header>
 

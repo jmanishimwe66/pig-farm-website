@@ -6,10 +6,9 @@ export type AppView =
   | "about"
   | "farm-life"
   | "shop"
-  | "cart"
-  | "checkout"
   | "consultation"
   | "admin"
+  | "not-found"
 
 export type ShopCategoryParam = ShopToolbarFilterId | null
 
@@ -24,6 +23,8 @@ function normalizePath(pathname = window.location.pathname): string {
 const DEPRECATED_PATH_REDIRECTS: Record<string, string> = {
   "/shop/pigs": "/shop",
   "/story": "/about",
+  "/cart": "/shop",
+  "/checkout": "/shop",
 }
 
 export function migrateDeprecatedShopPath(pathname = window.location.pathname) {
@@ -46,13 +47,15 @@ export function viewFromPath(pathname = window.location.pathname): AppView {
   const value = normalizePath(pathname)
   if (value === "/about") return "about"
   if (value === "/farm-life" || /^\/farm-life\/[^/]+$/.test(value)) return "farm-life"
-  if (value === "/cart") return "cart"
-  if (value === "/checkout") return "checkout"
   if (value === "/consultation") return "consultation"
   if (value === "/admin" || value.startsWith("/admin/")) return "admin"
   if (value === "/contact") return "home"
-  if (value === "/shop" || value.startsWith("/shop/")) return "shop"
-  return "home"
+  if (value === "/shop") return "shop"
+  if (value.startsWith("/shop/")) {
+    return shopCategoryFromPath(value) ? "shop" : "not-found"
+  }
+  if (value === "/") return "home"
+  return "not-found"
 }
 
 /** /shop/piglet | /shop/b2b | /shop/breeding-household | /shop/other-farm (+ legacy segments) */
@@ -113,8 +116,6 @@ export function pathForView(view: AppView, shopCategory?: ShopCategoryParam): st
   if (view === "about") return "/about"
   if (view === "farm-life") return "/farm-life"
   if (view === "shop") return shopCategory ? `/shop/${shopCategory}` : "/shop"
-  if (view === "cart") return "/cart"
-  if (view === "checkout") return "/checkout"
   if (view === "consultation") return "/consultation"
   if (view === "admin") return "/admin"
   return "/"
@@ -122,13 +123,18 @@ export function pathForView(view: AppView, shopCategory?: ShopCategoryParam): st
 
 /** Scroll to footer contact (Call / WhatsApp) — available on every page. */
 export function goToContactSection() {
+  const path = normalizePath(window.location.pathname)
+  if (path !== "/") {
+    window.history.pushState(null, "", "/#contact")
+    window.dispatchEvent(new Event("app:navigation"))
+  }
   window.setTimeout(() => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" })
-    const path = normalizePath(window.location.pathname)
+    const target = document.getElementById("contact-page") ?? document.getElementById("contact")
+    target?.scrollIntoView({ behavior: "smooth", block: "start" })
     if (window.location.hash !== "#contact") {
-      window.history.replaceState(null, "", `${path === "/" ? "/" : path}#contact`)
+      window.history.replaceState(null, "", "/#contact")
     }
-  }, 0)
+  }, 50)
 }
 
 /** Farm consultation booking page (`/consultation`). */
