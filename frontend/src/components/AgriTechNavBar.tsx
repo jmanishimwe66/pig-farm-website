@@ -69,7 +69,7 @@ export function AgriTechNavBar({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-8 sm:pt-6 sm:pb-4 md:px-14 md:pt-7">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-8 md:px-14">
         <a
           href="/"
           onClick={(event) => {
@@ -77,9 +77,9 @@ export function AgriTechNavBar({
             onCloseMobile()
             brandAction()
           }}
-          className="flex h-10 shrink-0 items-center gap-2.5"
+          className="flex h-11 shrink-0 items-center gap-2.5 sm:h-12"
         >
-          <BrandLogo variant="full" onDark className="h-10 w-auto max-w-[9.5rem] shrink-0 sm:max-w-[10.5rem]" />
+          <BrandLogo variant="full" onDark className="h-11 w-11 shrink-0 sm:h-12 sm:w-12" />
           <span className="sr-only">Strong Livestock</span>
         </a>
 

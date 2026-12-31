@@ -12,17 +12,18 @@ const LOGO_MARK_SRC = "/logo.png"
 
 export function BrandLogo({ variant = "full", onDark = false, className = "" }: BrandLogoProps) {
   const isMark = variant === "mark"
-  const defaultSize = isMark ? "h-10 w-auto max-w-[2.75rem]" : "h-12 w-auto max-w-[11.5rem] sm:h-14 sm:max-w-[13rem]"
-  const surfaceClass = onDark ? "rounded-full bg-white p-1 shadow-md ring-2 ring-white/90" : ""
+  const defaultSize = isMark ? "h-12 w-12" : "h-16 w-16"
+  const sizeClass = /\b(?:h|w|size)-/.test(className) ? "" : defaultSize
+  const surfaceClass = onDark ? "rounded-full bg-white shadow-md ring-2 ring-white/90" : ""
 
   return (
     <img
       src={isMark ? LOGO_MARK_SRC : LOGO_SRC}
       alt="Strong Livestock"
-      width={variant === "mark" ? 40 : 160}
-      height={variant === "mark" ? 40 : 56}
+      width={512}
+      height={512}
       decoding="async"
-      className={`object-contain ${surfaceClass} ${className || defaultSize}`}
+      className={`object-contain ${surfaceClass} ${sizeClass} ${className}`}
     />
   )
 }

@@ -73,7 +73,7 @@ export function SiteFooter({
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-10 xl:gap-16">
           <div id="contact" className="scroll-mt-24 shrink-0">
             <div className="flex items-center gap-3">
-              <BrandLogo onDark />
+              <BrandLogo onDark className="h-16 w-16" />
               <div>
                 <p className="font-display text-base font-bold tracking-tight">{FARM_NAME}</p>
                 <p className="text-xs text-white/60">{FARM_LOCATION}</p>
